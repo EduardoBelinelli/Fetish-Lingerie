@@ -24,8 +24,40 @@ function Silk() {
   );
 }
 
-/* Fundo do banner: foto da cliente (se houver) ou a ilustração do produto sobre seda */
+/* Arte pronta: inteira no computador e no tablet deitado; no celular e no tablet em pé, versão vertical (se houver) ou recorte em focus */
+const MOBILE = '(max-width: 720px), (max-width: 1100px) and (orientation: portrait)';
+const setRatio = e => e.currentTarget.style.setProperty('--ar', e.currentTarget.naturalWidth / e.currentTarget.naturalHeight);
+
+/* Acompanha a largura da tela para trocar o texto alternativo junto com a arte */
+function useMobile() {
+  const [mobile, setMobile] = useState(() => window.matchMedia(MOBILE).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE), on = () => setMobile(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return mobile;
+}
+
+function ArtImage({ b }) {
+  const mobile = useMobile();
+  const alt = mobile && b.imageMobile ? (b.altMobile || b.alt) : b.alt;
+  const source = b.imageMobile && <source media={MOBILE} srcSet={imgSrc(b.imageMobile)} />;
+  return (
+    <>
+      {/* Mesma imagem, desfocada, para preencher as bordas no tablet em pé (sem download extra) */}
+      {b.imageMobile && <picture>{source}<img className="hb-fill" src={imgSrc(b.image)} alt="" aria-hidden="true" /></picture>}
+      <picture>
+        {source}
+        <img className="hb-art" src={imgSrc(b.image)} alt={alt || ''} style={{ '--focus': b.focus || '50% 50%', '--pos': b.artPos || '50% 50%' }} onLoad={setRatio} />
+      </picture>
+    </>
+  );
+}
+
+/* Fundo do banner: arte pronta, foto da cliente ou a ilustração do produto sobre seda */
 function Visual({ b }) {
+  if (b.mode === 'art') return <ArtImage b={b} />;
   if (b.image) return <img src={imgSrc(b.image)} alt="" />;
   return <><Silk /><div className="hb-obj"><Art kind={b.art} tone={b.tone} /></div></>;
 }
@@ -88,25 +120,34 @@ export default function Hero() {
   };
 
   const peek = BANNERS[(cur + 1) % N];
+  /* A prévia mostra a mesma arte que o aparelho vai exibir: vertical no celular e no tablet em pé */
+  const mobile = useMobile();
+  const peekVertical = mobile && !!peek.imageMobile;
+  const peekSrc = peekVertical ? peek.imageMobile : peek.image;
+  const frame = (peekVertical ? peek.peekMobile : peek.peek) || { pos: peek.focus || '50% 50%', origin: peek.focus || '50% 50%' };
+  /* Na arte pronta o círculo sai de cima das modelos: desce no computador, sobe no celular com arte vertical */
+  const peekLow = BANNERS[cur].mode === 'art';
+  const peekTop = peekLow && !!BANNERS[cur].imageMobile;
 
   return (
-    <section className="hb" id="inicio" ref={heroRef} tabIndex={0} aria-roledescription="carrossel" aria-label="Destaques da loja" onKeyDown={onKey}>
+    <section className={`hb${peekLow ? ' peek-low' : ''}${peekTop ? ' peek-top' : ''}`} id="inicio" ref={heroRef} tabIndex={0} aria-roledescription="carrossel" aria-label="Destaques da loja" onKeyDown={onKey}>
       {BANNERS.map((b, i) => {
         const H = i === 0 ? 'h1' : 'h2';
-        const active = i === cur, entering = i === incoming;
+        const active = i === cur, entering = i === incoming, isArt = b.mode === 'art';
+        const Bg = isArt ? 'a' : 'div';
         return (
           <article
             key={b.id}
             ref={el => { slideRefs.current[i] = el; }}
-            className={`hb-slide ink-${b.ink}${active ? ' on' : ''}${entering ? ' in' : ''}${active && incoming !== null ? ' out' : ''}`}
+            className={`hb-slide ink-${b.ink}${isArt ? ' is-art' : ''}${isArt && b.imageMobile ? ' has-mobile' : ''}${active ? ' on' : ''}${entering ? ' in' : ''}${active && incoming !== null ? ' out' : ''}`}
             aria-roledescription="slide"
             aria-label={`${i + 1} de ${N}: ${b.name}`}
             inert={!active && !entering}
           >
-            <div className={`hb-bg f-${b.field}`}>
+            <Bg className={`hb-bg f-${b.field}`} {...(isArt ? { href: b.href || '#vitrine' } : {})}>
               <div className="hb-zoom"><Visual b={b} /></div>
               <div className="hb-scrim" />
-            </div>
+            </Bg>
             <div className="hb-grid">
               <p className="hb-kicker">{b.kicker[0]}<br />{b.kicker[1]}</p>
               <div className="hb-head">
@@ -124,7 +165,9 @@ export default function Hero() {
 
       <button ref={nextRef} className={`hb-next${incoming !== null ? ' busy' : ''}`} type="button" onClick={() => go(cur + 1)} aria-label={`Abrir próximo destaque: ${peek.name}`}>
         <span key={peek.id} className={`hb-peek f-${peek.field}`}>
-          {peek.image ? <img src={imgSrc(peek.image)} alt="" /> : <Art kind={peek.art} tone={peek.tone} />}
+          {peekSrc
+            ? <img className={peek.mode === 'art' ? 'peek-zoom' : undefined} src={imgSrc(peekSrc)} alt="" style={{ objectPosition: frame.pos, transformOrigin: frame.origin, '--z': frame.zoom || 1.8 }} />
+            : <Art kind={peek.art} tone={peek.tone} />}
         </span>
         <span className="hb-arrow" aria-hidden="true"><IconDiag /></span>
       </button>

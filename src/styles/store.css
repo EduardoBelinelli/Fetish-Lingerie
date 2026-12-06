@@ -137,9 +137,29 @@ p{margin:0}
 @starting-style{.hb-peek{opacity:0;transform:scale(.92)}}
 .hb-peek .art{position:absolute;left:12%;top:10%;width:76%;height:auto;transition:transform 300ms var(--ease-out)}
 .hb-peek img{width:100%;height:100%;object-fit:cover;display:block}
+/* Na arte pronta, o círculo aproxima o ponto de foco para não mostrar os textos da arte */
+.hb-peek img.peek-zoom{transform:scale(var(--z,1.8))}
 .hb-next.busy .hb-peek{opacity:0;transform:scale(.92)}
 .hb-next:active .hb-peek{transform:scale(.97)}
-.hb-arrow{position:absolute;right:-4%;bottom:2%;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--alab);box-shadow:0 8px 20px -10px rgba(20,0,7,.5);transition:transform 250ms var(--ease-out)}
+.hb-arrow{position:absolute;right:-4%;bottom:2%;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--alab);box-shadow:0 8px 20px -10px rgba(20,0,7,.5);transition:transform 250ms var(--ease-out),opacity 200ms var(--ease-out)}
+.hb-next.busy .hb-arrow{opacity:0;transform:scale(.9)}
+/* Banner de arte pronta: a imagem inteira, centralizada, com as bordas fundidas ao fundo */
+.f-art{background:#361812}
+a.hb-bg{display:block;cursor:pointer}
+.hb-art{position:absolute;left:50%;top:50%;width:min(100%,calc((100svh - var(--chrome,110px)) * var(--ar,2.357)));height:auto;aspect-ratio:var(--ar,2.357);transform:translate(-50%,-50%);object-fit:cover;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 93%,transparent),linear-gradient(to right,transparent,#000 4%,#000 96%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 93%,transparent),linear-gradient(to right,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
+.is-art .hb-grid,.is-art .hb-scrim{display:none}
+@media (min-width:721px){.hb.peek-low .hb-next{top:auto;right:clamp(20px,3vw,36px);bottom:clamp(20px,3vw,36px);width:clamp(120px,11vw,160px);margin-top:0}}
+/* Computador e tablet deitado: a arte larga cobre o banner inteiro, sem sombra nas bordas */
+@media (min-width:1101px), (min-width:721px) and (orientation:landscape){
+  .is-art .hb-art{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;transform:none;object-fit:cover;object-position:var(--pos,50% 50%);-webkit-mask-image:none;mask-image:none}
+}
+.hb-fill{display:none}
+/* Tablet em pé: arte vertical inteira na altura do banner, bordas preenchidas pela própria arte desfocada */
+@media (min-width:721px) and (max-width:1100px) and (orientation:portrait){
+  .has-mobile .hb-fill{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(24px) brightness(.85);transform:scale(1.12)}
+  .has-mobile .hb-art{-webkit-mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent)}
+  .hb.peek-top .hb-next{top:clamp(20px,3vw,36px);bottom:auto}
+}
 .w-amar{background:radial-gradient(90% 70% at 50% 28%,#9A1A48 0%,var(--amar) 60%,#560020 100%)}
 .w-deep{background:radial-gradient(90% 70% at 50% 28%,#5A0F28 0%,var(--deep) 70%)}
 .w-alab{background:radial-gradient(90% 70% at 50% 28%,#FFFFFF 0%,var(--alab) 60%,#D2D2D8 100%)}
@@ -417,6 +437,13 @@ p{margin:0}
   .hb-next{right:var(--gut);top:auto;bottom:clamp(160px,30svh,230px);width:112px;margin-top:0}
   .hb-arrow{width:44px;height:44px}
   .hb-obj{left:50%;top:56%;width:min(112vw,72vh)}
+  .is-art .hb-art{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;transform:none;object-position:var(--focus,50% 50%);-webkit-mask-image:none;mask-image:none}
+  .is-art:not(.has-mobile) .hb-grid{display:flex}
+  .is-art:not(.has-mobile) .hb-scrim{display:block}
+  /* Arte vertical em 3:4, laterais estendidas: preenche o banner inteiro; telas altas cortam só as laterais estendidas */
+  .has-mobile .hb-bg{background:#2a0c0f}
+  .has-mobile .hb-art{object-fit:cover;object-position:50% 50%}
+  .hb.peek-top .hb-next{top:16px;bottom:auto}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .foot-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
