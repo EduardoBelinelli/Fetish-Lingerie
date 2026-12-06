@@ -1,0 +1,17 @@
+@import "tailwindcss";
+/* Estilos da loja (mesmo visual do site original), na camada de componentes:
+   utilitários do Tailwind continuam podendo sobrescrevê-los. */
+@import "./styles/store.css" layer(components);
+
+/* Paleta e fontes da marca como tokens do Tailwind: bg-amaranth, text-dusty, font-serif… */
+@theme static {
+  --color-dusty: #CB807D;
+  --color-dusty-light: #EDB9B6;
+  --color-amaranth: #720026;
+  --color-alabaster: #E6E6E9;
+  --color-wine: #2A000E;
+  --color-paper: #F4F4F6;
+  --color-mauve: #6E4652;
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
