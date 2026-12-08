@@ -4,7 +4,7 @@ import { byId, catName, defTone, SWATCH, TONES, WIN } from '../data/catalog.js';
 import { brl } from '../lib/format.js';
 import { lockScroll } from '../lib/motion.js';
 import { useShop } from '../ShopContext.jsx';
-import Art from './Art.jsx';
+import ProductVisual, { photoSrc } from './ProductVisual.jsx';
 import { IconClose } from './Icons.jsx';
 
 function Option({ name, label, values, fmt, selected, need, swatch, onPick }) {
@@ -39,7 +39,7 @@ export default function QuickView() {
     }
     const p = byId[qv.id];
     returnRef.current = document.activeElement;
-    setSel({ id: qv.id, size: null, color: p.colors ? p.colors[0] : null, aroma: p.aromas ? p.aromas[0] : null, qty: 1, need: qv.need });
+    setSel({ id: qv.id, size: null, color: p.colors ? p.colors[0] : null, aroma: p.aromas ? p.aromas[0] : null, qty: 1, img: 0, need: qv.need });
     requestAnimationFrame(() => closeRef.current?.focus({ preventScroll: true }));
   }, [qv, finishQV]);
 
@@ -64,7 +64,18 @@ export default function QuickView() {
     <div className="qv" role="dialog" aria-modal="true" aria-labelledby="qv-name" onClick={e => { if (e.target === e.currentTarget) closeQV(); }}>
       <div className="qv-card" ref={cardRef}>
         <button ref={closeRef} className="icon-btn qv-close" type="button" aria-label="Fechar" onClick={() => closeQV()}><IconClose /></button>
-        <div className={`qv-win ${WIN[t]}`}><Art key={t} kind={p.art} tone={t} /></div>
+        <div className={`qv-win ${p.images?.length ? 'has-photo' : WIN[t]}`}>
+          <ProductVisual key={p.images?.length ? sel.img : t} p={p} tone={t} index={sel.img} eager />
+          {p.images?.length > 1 && (
+            <div className="qv-thumbs" role="group" aria-label="Fotos do produto">
+              {p.images.map((src, i) => (
+                <button key={src} type="button" aria-label={`Foto ${i + 1} de ${p.images.length}`} aria-pressed={sel.img === i} onClick={() => setSel(s => ({ ...s, img: i }))}>
+                  <img src={photoSrc(src)} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <div className="qv-body">
           <p className="qv-cat">{catName(p.cat)}{p.tag ? ` · ${p.tag}` : ''}</p>
           <h3 id="qv-name">{p.name}</h3>

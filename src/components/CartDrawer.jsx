@@ -6,6 +6,7 @@ import { lockScroll } from '../lib/motion.js';
 import { buildMessage, keyOf, subtotalOf, unitsOf, varLabel, waLink } from '../lib/whatsapp.js';
 import { useShop } from '../ShopContext.jsx';
 import Art from './Art.jsx';
+import ProductVisual from './ProductVisual.jsx';
 import { IconChat, IconClose } from './Icons.jsx';
 
 export default function CartDrawer() {
@@ -56,7 +57,7 @@ export default function CartDrawer() {
               const p = byId[l.id], t = l.color || defTone(p), k = keyOf(l);
               return (
                 <li key={k} className="line new">
-                  <div className={`line-win ${WIN[t]}`}><Art kind={p.art} tone={t} /></div>
+                  <div className={`line-win ${p.images?.length ? 'has-photo' : WIN[t]}`}><ProductVisual p={p} tone={t} /></div>
                   <div>
                     <p className="line-name">{p.name}</p>
                     <p className="line-var">{varLabel(l) || '\u00a0'}</p>

@@ -210,6 +210,11 @@ a.hb-bg{display:block;cursor:pointer}
 .card-media{position:relative}
 .card-win{position:relative;display:block;width:100%;aspect-ratio:4/5;padding:0;border:0;border-radius:999px 999px 18px 18px;overflow:hidden;cursor:pointer}
 .card-win .art{position:absolute;left:9%;bottom:6%;width:82%;height:auto;transition:transform 300ms var(--ease-out)}
+/* Foto real do produto (images no catálogo): preenche a janela; fotos em 4:5 encaixam sem corte */
+.has-photo{background:#fff}
+.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.card-win .photo{transition:transform 300ms var(--ease-out),opacity 250ms ease}
+.photo-alt{opacity:0}
 .card-tag{position:absolute;left:12px;bottom:12px;padding:6px 12px;border-radius:999px;background:var(--alab);color:var(--amar);font-size:12px;font-weight:700;z-index:1}
 .card-buy{position:absolute;right:12px;bottom:12px;z-index:2;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:0;background:var(--deep);color:var(--alab);transition:transform 160ms var(--ease-out),background-color 200ms ease}
 .card-info{padding-top:16px;display:grid;gap:4px}
@@ -337,6 +342,12 @@ a.hb-bg{display:block;cursor:pointer}
 .qv-close{position:absolute;right:12px;top:12px;z-index:2;background:var(--alab)}
 .qv-win{position:relative;min-height:440px;border-radius:999px 999px 0 0;margin:20px 0 20px 20px;overflow:hidden}
 .qv-win .art{position:absolute;left:9%;bottom:6%;width:82%;height:auto;animation:fade 200ms ease}
+.qv-win .photo{animation:fade 200ms ease}
+.qv-thumbs{position:absolute;left:50%;bottom:16px;z-index:1;display:flex;gap:8px;transform:translateX(-50%)}
+.qv-thumbs button{width:52px;height:64px;padding:0;border:2px solid var(--alab);border-radius:999px 999px 8px 8px;overflow:hidden;background:#fff;box-shadow:0 4px 14px rgba(42,0,14,.18);opacity:.75;transition:opacity 200ms ease,border-color 200ms ease,transform 160ms var(--ease-out)}
+.qv-thumbs button[aria-pressed=true]{opacity:1;border-color:var(--amar)}
+.qv-thumbs button:active{transform:scale(.96)}
+.qv-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .qv-body{padding:clamp(28px,4vw,48px);display:flex;flex-direction:column;gap:14px}
 .qv-cat{font-size:13px;color:var(--muted)}
 .qv-body h3{font:400 clamp(30px,3.4vw,44px)/1.05 var(--serif);letter-spacing:-.02em;color:var(--amar);padding-right:40px}
@@ -385,6 +396,9 @@ a.hb-bg{display:block;cursor:pointer}
   .cat-row:hover .cat-arrow{background:var(--amar);color:var(--alab);transform:rotate(-45deg)}
   .chip:hover{border-color:var(--amar)}
   .card:hover .card-win .art{transform:translateY(-8px) scale(1.04) rotate(-2deg)}
+  .card:hover .card-win .photo{transform:scale(1.04)}
+  .card:hover .card-win .photo-alt{opacity:1}
+  .qv-thumbs button:hover{opacity:1}
   .card-buy:hover{background:var(--amar)}
   .card-name button:hover{color:var(--amar)}
   .trio-col:hover .trio-art{transform:translateY(-14px) rotate(-6deg) scale(1.04)}
@@ -424,6 +438,7 @@ a.hb-bg{display:block;cursor:pointer}
   .privacy{grid-template-columns:minmax(0,1fr)}
   .qv-card{grid-template-columns:minmax(0,1fr)}
   .qv-win{min-height:320px;margin:16px 16px 0;border-radius:999px 999px 20px 20px}
+  .qv-win.has-photo{min-height:min(460px,62svh)}
 }
 @media (max-width:720px){
   .hb{min-height:540px}
@@ -482,5 +497,7 @@ a.hb-bg{display:block;cursor:pointer}
   .toast.on{opacity:1}
   .cat-float-in{transform:none}
   .card-win .art,.cat-name,.trio-art{transition:none}
+  .card-win .photo{transition:opacity 200ms ease}
+  .card:hover .card-win .photo{transform:none}
   .cursor{display:none!important}
 }
