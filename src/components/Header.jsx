@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
-import { CATS } from '../data/catalog.js';
 import { useShop } from '../ShopContext.jsx';
 import { unitsOf } from '../lib/whatsapp.js';
 import { reduceMotion } from '../lib/motion.js';
 import { IconBag, IconMenu, IconSearch } from './Icons.jsx';
 
-const NAV = CATS.map(c => ({ id: c.id, label: c.id === 'kits' ? 'Kits' : c.name }));
+const NAV = [
+  { href: '#inicio', label: 'Início' },
+  { href: '#vitrine', label: 'Vitrine' },
+  { href: '#como-comprar', label: 'Como comprar' },
+  { href: '#duvidas', label: 'FAQ' }
+];
 
 export default function Header() {
-  const { cart, openCart, showCat, countRef } = useShop();
+  const { cart, openCart, countRef } = useShop();
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const n = unitsOf(cart);
@@ -36,9 +40,11 @@ export default function Header() {
       <button className="icon-btn menu-btn" type="button" aria-label={menu ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menu} aria-controls="nav" onClick={() => setMenu(m => !m)}>
         <IconMenu />
       </button>
-      <a className="logo" href="#inicio" aria-label="Amarante, início">Amarante<small>boutique íntima</small></a>
-      <nav className={`nav${menu ? ' open' : ''}`} id="nav" aria-label="Categorias">
-        {NAV.map(c => <a key={c.id} href="#vitrine" onClick={() => { showCat(c.id); setMenu(false); }}>{c.label}</a>)}
+      <a className="logo" href="#inicio" aria-label="Fetish Lingerie, início">
+        <img src={`${import.meta.env.BASE_URL}brand/logo-fetish-header.webp`} alt="" width="414" height="180" />
+      </a>
+      <nav className={`nav${menu ? ' open' : ''}`} id="nav" aria-label="Menu principal">
+        {NAV.map(l => <a key={l.href} href={l.href} onClick={() => setMenu(false)}>{l.label}</a>)}
       </nav>
       <div className="top-actions">
         <button className="icon-btn" type="button" aria-label="Buscar produtos" onClick={search}><IconSearch /></button>

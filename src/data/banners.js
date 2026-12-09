@@ -1,5 +1,3 @@
-import { byId } from './catalog.js';
-
 /* Banners do topo, na ordem em que aparecem. O círculo à direita mostra o próximo e o abre ao clicar.
 
    Campos:
@@ -29,20 +27,80 @@ import { byId } from './catalog.js';
    - imageMobile: opcional, versão vertical da arte (3:4, ex.: 1080 × 1440), usada no celular e no tablet em pé.
                   Sem ela, o celular mostra o recorte em focus com kicker, headline, cta, name e text por cima.
    - altMobile:   o texto escrito na arte vertical (se for diferente da horizontal)
+   Ao TROCAR uma arte, salve com um nome de arquivo novo: com o mesmo nome, navegadores que já visitaram
+   o site continuam mostrando a versão antiga guardada em cache.
+   - safeMobile:  faixa da arte vertical que deve ficar visível no celular, [topo, base] em fração da altura
+                  (ex.: [0.11, 0.92] = do gorro ao preço). A arte sempre cobre o banner inteiro, sem distorcer;
+                  se precisar cortar em altura, o corte mira o centro dessa faixa. Use artes verticais largas,
+                  perto de 4:5 (ex.: 1100 × 1376): nos celulares o corte sai das laterais e a faixa fica inteira.
    - peek / peekMobile: enquadramento da arte no círculo de prévia, no computador e no celular:
                   { pos: object-position, origin: centro do zoom, zoom: ampliação (padrão 1.8) }. Sem eles, usa focus. */
 
-const kit = byId['kit-noite'];
-
 export const BANNERS = [
   {
-    id: 'seda',
-    kicker: ['Coleção Seda Noturna', 'renda, cetim e transparência'],
-    headline: 'Desejo também se veste',
+    id: 'camisola-vermelha',
+    mode: 'art',
+    image: 'banners/camisola-vermelha.webp',
+    imageMobile: 'banners/camisola-vermelha-celular-v3.webp',
+    alt: 'Camisola Vermelha por R$ 65,00',
+    href: '#vitrine',
+    /* no computador a arte (16:9) cobre o banner inteiro; o corte sai mais de baixo, preservando o gorro e o preço */
+    artPos: '50% 35%',
+    focus: '30% 40%',
+    safeMobile: [0.11, 0.92],
+    peek: { pos: '0% 50%', origin: '1.5% 18%', zoom: 1.63 },
+    peekMobile: { pos: '50% 15%', origin: '30% 14%', zoom: 1.8 },
+    /* campos obrigatórios do formato; com arte vertical eles não aparecem (a arte já traz nome e preço) */
+    kicker: ['Especial de Natal', 'lingerie vermelha'],
+    headline: 'Camisola Vermelha',
     cta: { label: 'Ver lingerie', cat: 'lingerie' },
-    name: 'Lingerie',
-    text: 'Peças do P ao GG pensadas para abraçar o corpo, com renda francesa, cetim acetinado e alças reguláveis.',
-    field: 'amar', ink: 'light', art: 'bra', tone: 'rose', image: null
+    name: 'Natal',
+    text: 'Camisola vermelha em renda por R$ 65,00.',
+    field: 'art', ink: 'light'
+  },
+  {
+    id: 'conjunto-branco',
+    mode: 'art',
+    image: 'banners/conjunto-branco.webp',
+    imageMobile: 'banners/conjunto-branco-celular.webp',
+    alt: 'Conjunto Branco de Renda por R$ 79,90',
+    href: '#vitrine',
+    /* o cabelo encosta no topo da arte: no computador o corte sai todo de baixo */
+    artPos: '50% 0%',
+    focus: '20% 30%',
+    safeMobile: [0.01, 0.91],
+    /* o cabelo encosta no topo: o zoom parte da borda de cima (origem 0%) para a cabeça não sair do círculo */
+    peek: { pos: '0% 50%', origin: '-5% 0%', zoom: 1.25 },
+    peekMobile: { pos: '50% 0%', origin: '45% 0%', zoom: 1.5 },
+    /* campos obrigatórios do formato; com arte vertical eles não aparecem (a arte já traz nome e preço) */
+    kicker: ['Nova coleção', 'renda branca'],
+    headline: 'Conjunto Branco de Renda',
+    cta: { label: 'Ver lingerie', cat: 'lingerie' },
+    name: 'Renda branca',
+    text: 'Conjunto branco de renda por R$ 79,90.',
+    field: 'art', ink: 'light'
+  },
+  {
+    id: 'entrega-salvador',
+    mode: 'art',
+    image: 'banners/entrega-salvador.webp',
+    imageMobile: 'banners/entrega-salvador-celular.webp',
+    alt: 'Entregamos em toda Salvador. Receba seu pedido com rapidez e total discrição, onde você estiver.',
+    href: '#vitrine',
+    /* do presente do alto aos presentes de baixo; o corte sai um pouco mais de baixo, na seda */
+    artPos: '50% 45%',
+    focus: '30% 40%',
+    /* do alfinete dourado até o fim do texto */
+    safeMobile: [0.04, 0.86],
+    peek: { pos: '0% 50%', origin: '47% 40%', zoom: 1.6 },
+    peekMobile: { pos: '50% 0%', origin: '52% 28%', zoom: 1.9 },
+    /* campos obrigatórios do formato; com arte vertical eles não aparecem (a arte já traz os textos) */
+    kicker: ['Entrega local', 'rápida e discreta'],
+    headline: 'Entregamos em toda Salvador',
+    cta: { label: 'Ver produtos', href: '#vitrine' },
+    name: 'Salvador',
+    text: 'Receba seu pedido com rapidez e total discrição, onde você estiver.',
+    field: 'art', ink: 'light'
   },
   {
     id: 'privacidade',
@@ -63,24 +121,5 @@ export const BANNERS = [
     name: 'Privacidade',
     text: 'Caixa sem marca, compra e dados seguros. Receba em casa sem preocupações.',
     field: 'art', ink: 'light'
-  },
-  {
-    id: 'brinquedos',
-    kicker: ['Silenciosos, recarregáveis', 'e à prova d’água'],
-    headline: 'Prazer que cabe na palma da mão',
-    cta: { label: 'Ver brinquedos', cat: 'toys' },
-    name: 'Brinquedos',
-    text: 'Vibradores, sugadores e massageadores entregues em caixa sem identificação e com remetente neutro.',
-    field: 'rose', ink: 'dark', art: 'suction', tone: 'amar', image: null
-  },
-  {
-    id: 'kit-noite',
-    kicker: ['Promoção', 'para presentear a dois'],
-    headline: kit.name,
-    promo: { was: kit.old, now: kit.price },
-    cta: { label: 'Adicionar à sacola', add: kit.id },
-    name: 'Kits a dois',
-    text: 'Vela de massagem, venda de cetim, algema de pelúcia e óleo beijável numa caixa sem marca.',
-    field: 'alab', ink: 'dark', art: 'box', tone: 'amar', image: null
   }
 ];

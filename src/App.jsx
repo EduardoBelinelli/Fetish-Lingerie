@@ -5,17 +5,14 @@ import AgeGate from './components/AgeGate.jsx';
 import Marquee from './components/Marquee.jsx';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
-import Categories from './components/Categories.jsx';
 import Shop from './components/Shop.jsx';
 import Trio from './components/Trio.jsx';
 import Steps from './components/Steps.jsx';
-import Privacy from './components/Privacy.jsx';
 import Faq from './components/Faq.jsx';
 import Footer from './components/Footer.jsx';
 import CartDrawer from './components/CartDrawer.jsx';
 import QuickView from './components/QuickView.jsx';
 import Toast from './components/Toast.jsx';
-import Cursor from './components/Cursor.jsx';
 
 /* Esc fecha primeiro o detalhe do produto, depois a sacola */
 function EscapeKey() {
@@ -37,22 +34,19 @@ export default function App() {
     <ShopProvider>
       <SvgDefs />
       <AgeGate />
-      <Marquee />
       <Header />
       <main>
         <Hero />
-        <Categories />
+        <Marquee />
         <Shop />
         <Trio />
         <Steps />
-        <Privacy />
         <Faq />
       </main>
       <Footer />
       <CartDrawer />
       <QuickView />
       <Toast />
-      <Cursor />
       <EscapeKey />
     </ShopProvider>
   );

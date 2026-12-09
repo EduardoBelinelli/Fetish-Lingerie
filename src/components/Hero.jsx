@@ -6,6 +6,9 @@ import { useShop } from '../ShopContext.jsx';
 import Art from './Art.jsx';
 
 const N = BANNERS.length;
+const AUTOPLAY_MS = 4000;
+/* Ordem do revezamento; todas partem do preview */
+const TRANSITIONS = ['circle', 'morph', 'radial', 'expand'];
 const imgSrc = path => `${import.meta.env.BASE_URL}${path}`;
 
 const IconDiag = ({ size = 18 }) => (
@@ -45,11 +48,9 @@ function ArtImage({ b }) {
   const source = b.imageMobile && <source media={MOBILE} srcSet={imgSrc(b.imageMobile)} />;
   return (
     <>
-      {/* Mesma imagem, desfocada, para preencher as bordas no tablet em pé (sem download extra) */}
-      {b.imageMobile && <picture>{source}<img className="hb-fill" src={imgSrc(b.image)} alt="" aria-hidden="true" /></picture>}
       <picture>
         {source}
-        <img className="hb-art" src={imgSrc(b.image)} alt={alt || ''} style={{ '--focus': b.focus || '50% 50%', '--pos': b.artPos || '50% 50%' }} onLoad={setRatio} />
+        <img className="hb-art" src={imgSrc(b.image)} alt={alt || ''} style={{ '--focus': b.focus || '50% 50%', '--pos': b.artPos || '50% 50%', '--safe-y': b.safeMobile ? `${((b.safeMobile[0] + b.safeMobile[1]) / 2) * 100}%` : '50%' }} onLoad={setRatio} />
       </picture>
     </>
   );
@@ -69,7 +70,8 @@ export default function Hero() {
   const busy = useRef(false);
   const heroRef = useRef(null), nextRef = useRef(null), slideRefs = useRef([]);
 
-  /* Altura = tela inteira menos a faixa de avisos e o cabeçalho */
+  /* Altura = tela inteira menos o cabeçalho e a faixa de avisos, que fica logo abaixo do banner:
+     assim a faixa aparece no rodapé da primeira tela, dividindo o banner da vitrine */
   useEffect(() => {
     const bar = document.querySelector('.bar'), top = document.querySelector('.top');
     const set = () => heroRef.current?.style.setProperty('--chrome', `${(bar?.offsetHeight || 0) + (top?.offsetHeight || 0)}px`);
@@ -80,31 +82,103 @@ export default function Hero() {
     return () => ro.disconnect();
   }, []);
 
-  /* Clique: o próximo banner cresce a partir do círculo até cobrir a tela.
-     Teclado: troca instantânea, sem animação. */
+  /* Troca de banner. Clique no preview ou passagem automática: as quatro transições se revezam,
+     e todas nascem do círculo do preview. Teclado: troca instantânea, sem animação. */
+  const turn = useRef(0);
   const go = useCallback((target, instant = false) => {
     if (busy.current) return;
     const to = (target + N) % N;
     if (to === cur) return;
     if (instant) { setCur(to); return; }
-    const el = slideRefs.current[to];
+    const el = slideRefs.current[to], out = slideRefs.current[cur];
+    const zoom = from => el.querySelector('.hb-zoom')?.animate([{ transform: `scale(${from})` }, { transform: 'scale(1)' }], { duration: 1100, easing: EASE_OUT });
+    const kind = TRANSITIONS[turn.current++ % TRANSITIONS.length];
     busy.current = true;
     setIncoming(to);
-    let anim;
+
+    /* Geometria do preview dentro do banner: centro (cx, cy), raio r0 e caixa (t, r, b, l) */
+    const hr = heroRef.current.getBoundingClientRect(), br = nextRef.current.getBoundingClientRect();
+    const W = hr.width, H = hr.height, has = br.width > 0;
+    const cx = has ? br.left + br.width / 2 - hr.left : W / 2, cy = has ? br.top + br.height / 2 - hr.top : H / 2;
+    const r0 = has ? br.width / 2 : 0;
+    const corners = [[0, 0], [W, 0], [0, H], [W, H]];
+    const R = Math.max(...corners.map(([x, y]) => Math.hypot(x - cx, y - cy)));
+    const px = v => `${v.toFixed(1)}px`;
+
+    let anim, outAnim;
     if (reduceMotion) {
       anim = el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease' });
-    } else {
-      const hr = heroRef.current.getBoundingClientRect(), br = nextRef.current.getBoundingClientRect();
-      const cx = br.left + br.width / 2 - hr.left, cy = br.top + br.height / 2 - hr.top, r0 = br.width / 2;
-      const R = Math.hypot(Math.max(cx, hr.width - cx), Math.max(cy, hr.height - cy));
+    } else if (kind === 'morph') {
+      /* O círculo do preview estica até virar o banner inteiro */
+      const t = cy - r0, l = cx - r0, r = W - (cx + r0), b = H - (cy + r0);
       anim = el.animate(
-        [{ clipPath: `circle(${r0}px at ${cx}px ${cy}px)` }, { clipPath: `circle(${R}px at ${cx}px ${cy}px)` }],
+        [{ clipPath: `inset(${px(t)} ${px(r)} ${px(b)} ${px(l)} round ${px(r0)})` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }],
+        { duration: 950, easing: EASE_IN_OUT }
+      );
+      zoom(1.08);
+    } else if (kind === 'radial') {
+      /* Ponteiro de relógio: o novo banner é revelado girando em volta do preview, começando de cima */
+      const SEG = 24, STEPS = 36, B = 2 * R;
+      const fan = deg => {
+        const pts = [[cx, cy]];
+        for (let i = 0; i <= SEG; i++) {
+          const a = ((-90 + (deg * i) / SEG) * Math.PI) / 180;
+          pts.push([cx + Math.cos(a) * B, cy + Math.sin(a) * B]);
+        }
+        return `polygon(${pts.map(([x, y]) => `${px(x)} ${px(y)}`).join(', ')})`;
+      };
+      anim = el.animate(Array.from({ length: STEPS + 1 }, (_, k) => ({ clipPath: fan((360 * k) / STEPS) })), { duration: 1000, easing: EASE_IN_OUT });
+      zoom(1.1);
+    } else if (kind === 'expand') {
+      /* O próximo banner sai de dentro do preview, em miniatura e redondo, e cresce até ocupar tudo; o atual recua */
+      const s0 = Math.min(1, (2 * r0) / Math.min(W, H)) || 0.2;
+      const rEnd = Math.hypot(W, H) / 2 + 1;
+      anim = el.animate(
+        [
+          { transformOrigin: '50% 50%', transform: `translate(${px(cx - W / 2)}, ${px(cy - H / 2)}) scale(${s0})`, clipPath: `circle(${px(r0 / s0)} at 50% 50%)` },
+          { transformOrigin: '50% 50%', transform: 'translate(0px, 0px) scale(1)', clipPath: `circle(${px(rEnd)} at 50% 50%)` },
+        ],
+        { duration: 1000, easing: EASE_IN_OUT }
+      );
+      const origin = `${px(cx)} ${px(cy)}`;
+      outAnim = out?.animate(
+        [{ transformOrigin: origin, transform: 'scale(1)', filter: 'brightness(1)' }, { transformOrigin: origin, transform: 'scale(.94)', filter: 'brightness(.7)' }],
+        { duration: 1000, easing: EASE_IN_OUT, fill: 'forwards' }
+      );
+    } else {
+      /* Círculo: o próximo cresce a partir do preview */
+      anim = el.animate(
+        [{ clipPath: `circle(${px(r0)} at ${px(cx)} ${px(cy)})` }, { clipPath: `circle(${px(R)} at ${px(cx)} ${px(cy)})` }],
         { duration: 900, easing: EASE_IN_OUT }
       );
-      el.querySelector('.hb-zoom')?.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 1100, easing: EASE_OUT });
+      zoom(1.12);
     }
-    anim.onfinish = () => { setCur(to); setIncoming(null); busy.current = false; };
+    anim.onfinish = () => {
+      setCur(to); setIncoming(null); busy.current = false;
+      /* o banner que saiu fica escondido atrás do novo; só então volta à posição */
+      if (outAnim) setTimeout(() => outAnim.cancel(), 50);
+    };
   }, [cur]);
+
+  /* Passa sozinho a cada AUTOPLAY_MS. Pausa com a aba em segundo plano, com o banner fora da tela
+     e enquanto alguém navega nele pelo teclado (foco visível dentro do banner). */
+  const [visible, setVisible] = useState(true);
+  const [pageShown, setPageShown] = useState(!document.hidden);
+  const [kbFocus, setKbFocus] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.35 });
+    if (heroRef.current) io.observe(heroRef.current);
+    const vis = () => setPageShown(!document.hidden);
+    document.addEventListener('visibilitychange', vis);
+    return () => { io.disconnect(); document.removeEventListener('visibilitychange', vis); };
+  }, []);
+  useEffect(() => {
+    if (!visible || !pageShown || kbFocus || incoming !== null) return undefined;
+    const t = setTimeout(() => go(cur + 1), AUTOPLAY_MS);
+    return () => clearTimeout(t);
+  }, [cur, incoming, visible, pageShown, kbFocus, go]);
+  const onFocus = e => { if (e.target.matches(':focus-visible')) setKbFocus(true); };
+  const onBlur = e => { if (!e.currentTarget.contains(e.relatedTarget)) setKbFocus(false); };
 
   const onKey = e => {
     if (e.target !== e.currentTarget) return;
@@ -130,7 +204,7 @@ export default function Hero() {
   const peekTop = peekLow && !!BANNERS[cur].imageMobile;
 
   return (
-    <section className={`hb${peekLow ? ' peek-low' : ''}${peekTop ? ' peek-top' : ''}`} id="inicio" ref={heroRef} tabIndex={0} aria-roledescription="carrossel" aria-label="Destaques da loja" onKeyDown={onKey}>
+    <section className={`hb${peekLow ? ' peek-low' : ''}${peekTop ? ' peek-top' : ''}`} id="inicio" ref={heroRef} tabIndex={0} aria-roledescription="carrossel" aria-label="Destaques da loja" onKeyDown={onKey} onFocus={onFocus} onBlur={onBlur}>
       {BANNERS.map((b, i) => {
         const H = i === 0 ? 'h1' : 'h2';
         const active = i === cur, entering = i === incoming, isArt = b.mode === 'art';
@@ -157,7 +231,7 @@ export default function Hero() {
               </div>
               <p className="hb-name">{b.name}</p>
               <p className="hb-text">{b.text}</p>
-              <a className="hb-scroll" href="#categorias">Role para explorar <IconDiag size={16} /></a>
+              <a className="hb-scroll" href="#vitrine">Role para explorar <IconDiag size={16} /></a>
             </div>
           </article>
         );

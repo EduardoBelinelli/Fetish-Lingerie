@@ -67,23 +67,31 @@ p{margin:0}
 .gate-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 
 /* Faixa de avisos */
-.bar{background:var(--deep);color:var(--rose-l);font-size:13px;overflow:hidden;white-space:nowrap}
-.bar-track{display:inline-flex;animation:marquee 38s linear infinite}
-.bar span{padding:9px 28px;position:relative}
-.bar span::after{content:"";position:absolute;right:-3px;top:50%;width:5px;height:5px;border-radius:50%;background:var(--rose);transform:translateY(-50%)}
+/* Faixa de avisos: fica entre o banner e a vitrine, com um ícone entre os avisos */
+.bar{position:relative;z-index:1;background:var(--deep);color:var(--rose-l);font-size:17px;font-weight:500;letter-spacing:.02em;overflow:hidden;white-space:nowrap;border-block:1px solid color-mix(in srgb,var(--rose) 28%,transparent)}
+.bar-track{display:inline-flex;animation:marquee 45s linear infinite}
+.bar-item{display:inline-flex;align-items:center;padding:18px 0}
+.bar-ic{flex:none;width:30px;height:30px;margin:0 34px;fill:none;stroke:var(--rose);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:720px){
+  .bar{font-size:14px}
+  .bar-item{padding:15px 0}
+  .bar-ic{width:24px;height:24px;margin:0 22px}
+}
 @keyframes marquee{to{transform:translateX(-50%)}}
 
 /* Cabeçalho */
 .top{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:24px;height:72px;padding:0 var(--gut);background:color-mix(in srgb,var(--alab) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:box-shadow 200ms ease}
 .top.scrolled{box-shadow:0 1px 0 var(--line)}
-.logo{font:400 30px/1 var(--serif);letter-spacing:-.03em;color:var(--amar);text-decoration:none;display:flex;flex-direction:column}
-.logo small{font:500 11px/1 var(--sans);letter-spacing:.02em;color:var(--muted);margin-top:4px}
+/* Logo da cliente (Fetish Lingerie): versão só com o letreiro, recolorida em vinho para o cabeçalho claro */
+.logo{display:flex;align-items:center;text-decoration:none}
+.logo img{display:block;height:62px;width:auto}
 .nav{display:flex;justify-content:center;gap:clamp(14px,2.2vw,34px)}
 .nav a{font-size:15px;font-weight:500;text-decoration:none;position:relative;padding:8px 0}
 .nav a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:var(--amar);transform:scaleX(0);transform-origin:right;transition:transform 250ms var(--ease-out)}
 .top-actions{display:flex;align-items:center;gap:6px}
 .menu-btn{display:none}
 .cart-btn{display:flex;align-items:center;gap:8px;height:44px;padding:0 8px 0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:14px;transition:background-color 200ms ease,color 200ms ease,transform 160ms var(--ease-out)}
+.cart-btn svg{flex-shrink:0}
 .count{display:grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:999px;background:var(--amar);color:var(--alab);font-size:13px;font-variant-numeric:tabular-nums}
 .count{transition:background-color 200ms ease,color 200ms ease}
 
@@ -153,11 +161,8 @@ a.hb-bg{display:block;cursor:pointer}
 @media (min-width:1101px), (min-width:721px) and (orientation:landscape){
   .is-art .hb-art{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;transform:none;object-fit:cover;object-position:var(--pos,50% 50%);-webkit-mask-image:none;mask-image:none}
 }
-.hb-fill{display:none}
-/* Tablet em pé: arte vertical inteira na altura do banner, bordas preenchidas pela própria arte desfocada */
+/* Tablet em pé: usa a arte vertical, como o celular (regras no fim de "Celular e tablet em pé") */
 @media (min-width:721px) and (max-width:1100px) and (orientation:portrait){
-  .has-mobile .hb-fill{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(24px) brightness(.85);transform:scale(1.12)}
-  .has-mobile .hb-art{-webkit-mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent)}
   .hb.peek-top .hb-next{top:clamp(20px,3vw,36px);bottom:auto}
 }
 .w-amar{background:radial-gradient(90% 70% at 50% 28%,#9A1A48 0%,var(--amar) 60%,#560020 100%)}
@@ -169,23 +174,6 @@ a.hb-bg{display:block;cursor:pointer}
 .sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:24px 64px;align-items:end;margin-bottom:clamp(32px,4vw,56px)}
 .sec-head h2,.shop-head h2{font:300 clamp(40px,5.6vw,84px)/1 var(--serif);letter-spacing:-.035em;color:var(--amar);text-wrap:balance}
 .sec-head p{max-width:46ch;color:var(--muted);font-size:17px}
-
-/* Categorias */
-.cats{position:relative}
-.cat-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.cat-row{display:grid;grid-template-columns:72px minmax(0,1fr) minmax(0,.8fr) auto 44px;align-items:center;gap:clamp(14px,2.4vw,36px);padding:18px 0;border-bottom:1px solid var(--line);text-decoration:none}
-.cat-thumb{display:block;width:72px;height:88px;border-radius:999px 999px 10px 10px;overflow:hidden;position:relative}
-.cat-thumb .art{position:absolute;inset:8% 6% 4%;width:88%}
-.cat-name{font:300 clamp(34px,5vw,72px)/1 var(--serif);letter-spacing:-.035em;transition:transform 300ms var(--ease-out),color 200ms ease}
-.cat-desc{color:var(--muted);font-size:15px}
-.cat-n{font-size:14px;font-weight:600;white-space:nowrap}
-.cat-arrow{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);font-size:18px;transition:background-color 200ms ease,color 200ms ease,transform 250ms var(--ease-out)}
-.cat-row:focus-visible .cat-name{color:var(--amar)}
-/* Prévia que segue o mouse: a posição vai no elemento externo (JS), a entrada no interno (CSS) */
-.cat-float{position:fixed;left:0;top:0;z-index:30;width:240px;height:300px;margin:-150px 0 0 -120px;pointer-events:none;will-change:transform}
-.cat-float-in{position:absolute;inset:0;border-radius:999px 999px 20px 20px;overflow:hidden;opacity:0;transform:scale(.9) rotate(-4deg);transition:opacity 200ms var(--ease-out),transform 250ms var(--ease-out)}
-.cat-float.on .cat-float-in{opacity:1;transform:none}
-.cat-float .art{position:absolute;inset:10% 8% 5%;width:84%}
 
 /* Vitrine */
 .shop{background:var(--paper)}
@@ -244,38 +232,40 @@ a.hb-bg{display:block;cursor:pointer}
 .trio-go{position:relative;z-index:1;display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
 .trio-go b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid currentColor;font-weight:400;transition:transform 200ms var(--ease-out)}
 
-/* Como comprar */
-.step-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,28px)}
-.step-list li{padding:32px 28px 36px;border-radius:999px 999px 24px 24px;background:var(--paper);text-align:center;display:grid;justify-items:center;align-content:start;gap:12px}
-.step-list svg{width:88px;height:88px;margin:28px 0 8px}
-.step-list h3{font:400 28px/1.1 var(--serif);letter-spacing:-.02em;color:var(--amar)}
-.step-list p{color:var(--muted);max-width:32ch}
-
-/* Discrição */
-.privacy{background:var(--rose);color:var(--deep);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px clamp(32px,6vw,96px);align-items:start}
-.privacy h2{font:300 clamp(40px,5.4vw,80px)/1 var(--serif);letter-spacing:-.035em;text-wrap:balance}
-.promises{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px}
-.promises li{display:grid;gap:6px;padding-top:18px;border-top:1px solid color-mix(in srgb,var(--deep) 30%,transparent)}
-.promises b{font:500 22px/1.2 var(--serif)}
-.promises span{font-size:15px;color:color-mix(in srgb,var(--deep) 80%,transparent)}
-
-/* Dúvidas */
-.faq-list{border-top:1px solid var(--line);max-width:960px;margin-left:auto}
-.faq details{border-bottom:1px solid var(--line)}
-.faq summary{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:72px;padding:16px 0;cursor:pointer;list-style:none;font:400 clamp(20px,2.2vw,26px)/1.25 var(--serif);letter-spacing:-.01em}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);font:300 22px/1 var(--sans);color:var(--amar);transition:transform 250ms var(--ease-out),background-color 200ms ease,color 200ms ease}
-.faq details[open] summary::after{transform:rotate(45deg);background:var(--amar);color:var(--alab)}
-.faq details p{padding:0 56px 24px 0;color:var(--muted);max-width:68ch}
+/* FAQ: marcador da busca varrendo da esquerda (duas animações iguais, alternadas a cada letra, para recomeçar)
+   e resposta entrando palavra por palavra, saindo do desfoque */
+.faq-mark{color:inherit;border-radius:3px;padding:0 1px;margin:0 -1px;
+  background:linear-gradient(color-mix(in srgb,var(--rose) 55%,transparent),color-mix(in srgb,var(--rose) 55%,transparent)) no-repeat 0 88%/100% 46%}
+.faq-mark[data-sweep="0"]{animation:faq-sweep-a 520ms var(--ease-out) both}
+.faq-mark[data-sweep="1"]{animation:faq-sweep-b 520ms var(--ease-out) both}
+@keyframes faq-sweep-a{from{background-size:0% 46%}}
+@keyframes faq-sweep-b{from{background-size:0% 46%}}
+.faq-word{display:inline-block;white-space:pre-wrap}
+.faq-row[data-state=open] .faq-word{animation:faq-word 560ms var(--ease-out) both;animation-delay:calc(var(--i) * 22ms + 90ms)}
+@keyframes faq-word{from{opacity:0;filter:blur(8px);transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.faq-mark,.faq-row[data-state=open] .faq-word{animation:none}}
 
 /* Rodapé */
-.foot{background:var(--deep);color:var(--alab);padding:clamp(56px,7vw,96px) var(--gut) 28px;overflow:hidden}
+.foot{--logo-w:min(1100px,96vw);--cut:.4784;position:relative;isolation:isolate;background:var(--deep);color:var(--alab);
+  padding:clamp(110px,12.3vw,186px) var(--gut) 0;overflow:hidden;
+  min-height:calc(var(--logo-w) * .7475 * var(--cut) + clamp(64px,8vw,120px))}
+/* A logo fica centrada e presa na base, cortada pela borda de baixo logo abaixo do meio de "Fetish", onde começam
+   os arcos laterais: --cut é a fração de cima que aparece (47,8%); o resto fica para fora */
+.foot-logo{position:absolute;z-index:0;left:50%;bottom:0;width:var(--logo-w);transform:translate(-50%,calc((1 - var(--cut)) * 100%));pointer-events:none}
+.foot-logo img{display:block;width:100%;height:auto;opacity:.42}
+/* Véu na frente da logo: um desfoque pequeno e o vinho por cima, mais forte no alto, para os textos lerem bem */
+.foot-veil{position:absolute;z-index:1;inset:0;pointer-events:none;-webkit-backdrop-filter:blur(4.7px);backdrop-filter:blur(4.7px);
+  background:linear-gradient(to bottom,var(--deep) 0%,color-mix(in srgb,var(--deep) 55%,transparent) 30%,color-mix(in srgb,var(--deep) 22%,transparent) 70%,color-mix(in srgb,var(--deep) 30%,transparent))}
+.foot-cols,.foot .foot-small{position:relative;z-index:2}
+/* Brilho rosado no canto inferior direito, por cima do véu e atrás dos textos */
+.foot::after{content:"";position:absolute;z-index:1;right:0;bottom:0;width:min(760px,80%);height:min(520px,90%);pointer-events:none;
+  background:radial-gradient(farthest-side at 100% 100%,rgba(203,128,125,.30),rgba(114,0,38,.20) 45%,rgba(114,0,38,0) 100%)}
+.foot .foot-small{padding:22px 0 28px}
 .foot-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
 .foot h3{font:italic 400 22px/1 var(--serif);color:var(--rose);margin-bottom:16px}
 .foot a,.foot p{display:block;font-size:15px;padding:5px 0;text-decoration:none;color:color-mix(in srgb,var(--alab) 82%,transparent)}
 .foot a{transition:color 200ms ease}
 .foot a:hover{color:var(--rose-l)}
-.foot-word{font:300 clamp(80px,22vw,360px)/.8 var(--serif);letter-spacing:-.06em;color:var(--amar);margin:clamp(40px,6vw,80px) 0 24px -0.04em;white-space:nowrap}
 .foot .foot-small{font-size:13px;color:color-mix(in srgb,var(--alab) 55%,transparent)}
 
 /* Sacola */
@@ -370,30 +360,19 @@ a.hb-bg{display:block;cursor:pointer}
 .qv-buy .btn{flex:1 1 180px}
 .qv-note{font-size:13px;color:var(--muted)}
 
-/* Aviso e cursor */
+/* Aviso */
 .toast{position:fixed;left:50%;bottom:24px;z-index:80;display:flex;align-items:center;gap:16px;padding:10px 10px 10px 20px;border-radius:999px;background:var(--deep);color:var(--alab);font-size:14px;transform:translate(-50%,calc(100% + 32px));transition:transform 400ms ease;max-width:calc(100% - 32px)}
 .toast.on{transform:translate(-50%,0)}
 .toast button{height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--rose);color:var(--deep);font-weight:700;font-size:13px;white-space:nowrap}
 .fly{position:fixed;z-index:90;width:18px;height:18px;border-radius:50%;background:var(--rose);pointer-events:none;box-shadow:0 0 0 4px rgba(203,128,125,.3)}
-/* Cursor: posição com mola (JS, elemento externo); tamanho só por scale no interno */
-.cursor{position:fixed;left:0;top:0;z-index:95;width:84px;height:84px;margin:-42px 0 0 -42px;pointer-events:none;display:none;will-change:transform}
-.cursor i{position:absolute;inset:0;border-radius:50%;background:var(--rose);transform:scale(.15);transition:transform 250ms var(--ease-out),opacity 200ms ease}
-.cursor span{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--deep);opacity:0;transform:scale(.9);transition:opacity 150ms ease,transform 250ms var(--ease-out)}
-.cursor.link i{transform:scale(.5);opacity:.4}
-.cursor.view i{transform:scale(1);opacity:1}
-.cursor.view span{opacity:1;transform:none}
-.cursor.hide i{transform:scale(0.15);opacity:0}
 /* Hover com movimento só em quem tem mouse: no toque o hover dispara por engano */
 @media (hover:hover) and (pointer:fine){
-  .has-cursor .cursor{display:block}
   .nav a:hover::after{transform:scaleX(1);transform-origin:left}
   .icon-btn:hover{background:color-mix(in srgb,var(--amar) 8%,transparent)}
   .cart-btn:hover{background:var(--amar);color:var(--alab)}
   .cart-btn:hover .count{background:var(--rose);color:var(--deep)}
   .hb-next:hover .hb-arrow{transform:rotate(-45deg)}
   .hb-next:hover .hb-peek .art{transform:scale(1.06)}
-  .cat-row:hover .cat-name{transform:translateX(20px);color:var(--amar)}
-  .cat-row:hover .cat-arrow{background:var(--amar);color:var(--alab);transform:rotate(-45deg)}
   .chip:hover{border-color:var(--amar)}
   .card:hover .card-win .art{transform:translateY(-8px) scale(1.04) rotate(-2deg)}
   .card:hover .card-win .photo{transform:scale(1.04)}
@@ -414,33 +393,37 @@ a.hb-bg{display:block;cursor:pointer}
   .hb-scroll{grid-column:11/13}
   .hb-kicker{grid-column:1/6}
   .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .cat-row{grid-template-columns:64px minmax(0,1fr) auto 44px}
-  .cat-desc{display:none}
   .nav{gap:14px}
   .nav a{font-size:14px}
 }
 @media (max-width:900px){
-  .top{grid-template-columns:auto 1fr auto;gap:8px}
-  .menu-btn{display:grid}
-  .logo{justify-self:center;font-size:26px;align-items:center}
+  /* Colunas laterais iguais (1fr | logo | 1fr): a logo fica no centro exato da tela, mesmo com mais ícones à direita */
+  .top{grid-template-columns:1fr auto 1fr;gap:8px}
+  .menu-btn{display:grid;justify-self:start}
+  .top-actions{justify-self:end}
+  .logo{justify-self:center}
+  .logo img{height:52px}
   .nav{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:8px var(--gut) 24px;background:var(--alab);border-bottom:1px solid var(--line);transform:translateY(-8px);transform-origin:top;opacity:0;visibility:hidden;transition:transform 200ms var(--ease-out),opacity 150ms ease,visibility 0s linear 200ms}
   .nav.open{transform:none;opacity:1;visibility:visible;transition:transform 250ms var(--ease-out),opacity 200ms ease,visibility 0s}
   .nav a{font:300 30px/1.1 var(--serif);padding:14px 0;border-bottom:1px solid var(--line)}
   .nav a::after{display:none}
   .cart-label{display:none}
-  .cart-btn{padding:0 6px 0 10px}
+  /* Ícones da direita enxutos para caber na coluna ao lado da logo sem encolher o desenho da sacola */
+  .cart-btn{padding:0 4px 0 9px;gap:4px}
+  .top-actions{gap:2px}
+  .top-actions .icon-btn{width:40px}
   .sec-head{grid-template-columns:minmax(0,1fr)}
   .trio{grid-template-columns:minmax(0,1fr)}
   .trio-col{min-height:380px}
   .trio-art{width:min(46%,240px)}
-  .step-list{grid-template-columns:minmax(0,1fr)}
-  .step-list li{border-radius:999px 999px 24px 24px;max-width:520px;width:100%;justify-self:center}
-  .privacy{grid-template-columns:minmax(0,1fr)}
   .qv-card{grid-template-columns:minmax(0,1fr)}
   .qv-win{min-height:320px;margin:16px 16px 0;border-radius:999px 999px 20px 20px}
   .qv-win.has-photo{min-height:min(460px,62svh)}
 }
 @media (max-width:720px){
+  .foot{--logo-w:118vw}
+  /* No celular as colunas empilham e cobririam a logo: um respiro embaixo deixa o "Fetish" aparecer abaixo do texto */
+  .foot .foot-small{padding-bottom:calc(var(--logo-w) * .7475 * var(--cut) * .38)}
   .hb{min-height:540px}
   .hb-grid{display:flex;flex-direction:column;padding:20px var(--gut) 24px}
   .hb-kicker{font-size:13px;margin-bottom:14px}
@@ -457,15 +440,11 @@ a.hb-bg{display:block;cursor:pointer}
   .is-art:not(.has-mobile) .hb-scrim{display:block}
   /* Arte vertical em 3:4, laterais estendidas: preenche o banner inteiro; telas altas cortam só as laterais estendidas */
   .has-mobile .hb-bg{background:#2a0c0f}
-  .has-mobile .hb-art{object-fit:cover;object-position:50% 50%}
   .hb.peek-top .hb-next{top:16px;bottom:auto}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .foot-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 @media (max-width:600px){
-  .cat-row{grid-template-columns:56px minmax(0,1fr) 44px;gap:14px;padding:14px 0}
-  .cat-thumb{width:56px;height:70px}
-  .cat-n{display:none}
   .search{width:100%}
   .tools{width:100%}
   .sort{flex:1}
@@ -475,13 +454,17 @@ a.hb-bg{display:block;cursor:pointer}
   .card-inst{font-size:12px}
   .card-tag{left:8px;bottom:8px;font-size:11px;padding:5px 10px}
   .card-buy{right:8px;bottom:8px}
-  .promises{grid-template-columns:minmax(0,1fr)}
-  .faq details p{padding-right:0}
   .foot-cols{grid-template-columns:minmax(0,1fr)}
   .drawer-body{padding:16px}
   .drawer-foot{padding:14px 16px 18px}
   .qv{padding:0;align-items:end}
   .qv-card{border-radius:24px 24px 0 0;max-height:94svh}
+}
+/* Celular e tablet em pé: a arte vertical cobre o banner inteiro (object-fit:cover: nunca distorce, só corta),
+   sem bordas nem desfoque. Se sobrar altura para cortar, a posição vertical mira o centro da faixa segura
+   (safeMobile: da cabeça ao preço). Nada aqui depende de medidas calculadas, então a arte já abre certa. */
+@media (max-width:720px), (max-width:1100px) and (orientation:portrait){
+  .hb .has-mobile .hb-art{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;transform:none;object-fit:cover;object-position:50% var(--safe-y,50%);-webkit-mask-image:none;mask-image:none}
 }
 /* Menos movimento = sem deslocamentos; fades curtos continuam ajudando a entender a troca */
 @media (prefers-reduced-motion:reduce){
@@ -495,9 +478,7 @@ a.hb-bg{display:block;cursor:pointer}
   .drawer.on{opacity:1}
   .toast{transition:opacity 200ms ease;transform:translate(-50%,0);opacity:0}
   .toast.on{opacity:1}
-  .cat-float-in{transform:none}
-  .card-win .art,.cat-name,.trio-art{transition:none}
+  .card-win .art,.trio-art{transition:none}
   .card-win .photo{transition:opacity 200ms ease}
   .card:hover .card-win .photo{transform:none}
-  .cursor{display:none!important}
 }

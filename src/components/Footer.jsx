@@ -7,6 +7,11 @@ export default function Footer() {
   const { showCat } = useShop();
   return (
     <footer className="foot">
+      {/* A logo é o fundo do rodapé: grande, só a metade de cima aparece, atrás de um leve desfoque */}
+      <div className="foot-logo" aria-hidden="true">
+        <img src={`${import.meta.env.BASE_URL}brand/logo-fetish.webp`} alt="" width="1200" height="897" loading="lazy" decoding="async" />
+      </div>
+      <div className="foot-veil" aria-hidden="true" />
       <div className="foot-cols">
         <div>
           <h3>Loja</h3>
@@ -25,7 +30,6 @@ export default function Footer() {
           <p>Venda proibida para menores de 18 anos.</p>
         </div>
       </div>
-      <p className="foot-word" aria-hidden="true">Amarante</p>
       <p className="foot-small">© 2026 Amarante Boutique Íntima. Loja de demonstração: produtos, preços, contatos e políticas são exemplos.</p>
     </footer>
   );
