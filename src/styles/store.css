@@ -235,6 +235,8 @@ a.hb-bg{display:block;cursor:pointer}
 .lt-total strong{font:400 clamp(34px,3.4vw,46px)/1 var(--serif);font-variant-numeric:tabular-nums}
 .lt-total .btn{flex:1 1 220px;max-width:340px}
 .lt .btn:disabled{opacity:.45;cursor:not-allowed}
+.lt-pair{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px;padding:16px 0 0;border-top:1px solid color-mix(in srgb,var(--alab) 16%,transparent);color:var(--gold);font-weight:600;font-size:15px;text-decoration:none}
+.lt-pair b{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid currentColor;font-weight:400;transition:transform 200ms var(--ease-out)}
 
 /* Entrada dos cards: um único movimento por grupo, atraso curto e não uniforme definido no JS (--d) */
 .card{position:relative;display:flex;flex-direction:column;animation:rise 300ms var(--ease-out) both;animation-delay:var(--d,0ms)}
@@ -275,7 +277,7 @@ a.hb-bg{display:block;cursor:pointer}
 .faq-word{display:inline-block;white-space:pre-wrap}
 .faq-row[data-state=open] .faq-word{animation:faq-word 560ms var(--ease-out) both;animation-delay:calc(var(--i) * 22ms + 90ms)}
 @keyframes faq-word{from{opacity:0;filter:blur(8px);transform:translateY(6px)}}
-@media (prefers-reduced-motion:reduce){.lt-g{transition:none}.lt-pop{animation:none}}
+@media (prefers-reduced-motion:reduce){.lt-g{transition:none}.lt-pop{animation:none}.lt-pair b{transition:none}}
 @media (prefers-reduced-motion:reduce){.faq-mark,.faq-row[data-state=open] .faq-word{animation:none}}
 
 /* Rodapé: marca | links | contato | novidades; embaixo, linha fina com o aviso legal */
@@ -404,6 +406,7 @@ a.hb-bg{display:block;cursor:pointer}
 .fly{position:fixed;z-index:90;width:18px;height:18px;border-radius:50%;background:var(--rose);pointer-events:none;box-shadow:0 0 0 4px rgba(203,128,125,.3)}
 /* Hover com movimento só em quem tem mouse: no toque o hover dispara por engano */
 @media (hover:hover) and (pointer:fine){
+  .lt-pair:hover b{transform:translateX(6px)}
   .nav a:hover::after{transform:scaleX(1);transform-origin:left}
   .icon-btn:hover{background:color-mix(in srgb,var(--amar) 8%,transparent)}
   .cart-btn:hover{background:var(--amar);color:var(--alab)}

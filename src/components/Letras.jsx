@@ -82,7 +82,7 @@ function Stage({ word }) {
 }
 
 export default function Letras({ initial = '' }) {
-  const { add } = useShop();
+  const { add, showCat } = useShop();
   const [word, setWord] = useState(() => cleanWord(initial).word);
   const [hint, setHint] = useState('');
   const inputRef = useRef(null), hintTimer = useRef(0);
@@ -142,6 +142,10 @@ export default function Letras({ initial = '' }) {
           <p><small>Total</small><strong aria-live="polite">{tier ? brl(tier.price) : '—'}</strong></p>
           <button className="btn btn-rose" type="button" disabled={!tier} onClick={buy}>{cta}</button>
         </div>
+        <a className="lt-pair" href="#vitrine" onClick={() => showCat('lingerie')}>
+          <span>Escolha a lingerie para usar com as letras</span>
+          <b aria-hidden="true">→</b>
+        </a>
       </div>
     </section>
   );

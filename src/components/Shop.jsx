@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AUD, catName, CATS, PRODUCTS } from '../data/catalog.js';
+import { AUD, catName, CATS, SHOWCASE } from '../data/catalog.js';
 import { norm } from '../lib/format.js';
 import { reduceMotion } from '../lib/motion.js';
 import { useShop } from '../ShopContext.jsx';
@@ -11,7 +11,7 @@ const STAGGER = [0, 40, 70, 95, 115, 135, 150, 165, 180, 190, 200, 210];
 /* Em "Tudo" (sem busca) a vitrine mostra cada categoria em blocos: 2 fileiras no computador e 3 no celular.
    O CSS esconde os cards além disso; o botão aparece só quando sobra produto escondido naquela tela. */
 const ROWS_LG = 8, ROWS_SM = 6; // 2 fileiras × 4 colunas | 2 × 3 (tablet) e 3 × 2 (celular)
-const CHIPS = [{ id: 'all', name: 'Tudo', n: PRODUCTS.length }, ...CATS.map(c => ({ id: c.id, name: c.name, n: PRODUCTS.filter(p => p.cat === c.id).length }))];
+const CHIPS = [{ id: 'all', name: 'Tudo', n: SHOWCASE.length }, ...CATS.map(c => ({ id: c.id, name: c.name, n: SHOWCASE.filter(p => p.cat === c.id).length }))];
 
 export default function Shop() {
   const { filter, setFilter, openQV, quickAdd } = useShop();
@@ -25,7 +25,7 @@ export default function Shop() {
 
   const list = useMemo(() => {
     const q = norm(filter.q.trim());
-    let l = PRODUCTS.filter(p => (filter.cat === 'all' || p.cat === filter.cat)
+    let l = SHOWCASE.filter(p => (filter.cat === 'all' || p.cat === filter.cat)
       && (!filter.aud || p.aud.includes(filter.aud))
       && (!q || norm(`${p.name} ${p.desc} ${catName(p.cat)} ${(p.aromas || []).join(' ')} ${(p.models || []).join(' ')}`).includes(q)));
     if (filter.sort === 'low') l = [...l].sort((a, b) => a.price - b.price);
