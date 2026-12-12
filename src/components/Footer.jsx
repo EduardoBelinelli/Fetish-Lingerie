@@ -1,36 +1,74 @@
-import { CATS } from '../data/catalog.js';
+import { useState } from 'react';
 import { STORE } from '../config.js';
 import { waLink } from '../lib/whatsapp.js';
-import { useShop } from '../ShopContext.jsx';
+import { IconChat } from './Icons.jsx';
+
+const LINKS = [
+  { href: '#inicio', label: 'Início' },
+  { href: '#vitrine', label: 'Vitrine' },
+  { href: '#como-comprar', label: 'Como comprar' },
+  { href: '#duvidas', label: 'Dúvidas' }
+];
+
+const line = { stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' };
+const IconInstagram = () => <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" {...line} /><circle cx="12" cy="12" r="4" {...line} /><circle cx="17.2" cy="6.8" r=".6" fill="currentColor" /></svg>;
+const IconClock = () => <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8.5" {...line} /><path d="M12 7.5V12l3 2" {...line} /></svg>;
+
+const WA_HELLO = waLink(`Olá, ${STORE}! Vim pelo site e tenho uma dúvida.`);
 
 export default function Footer() {
-  const { showCat } = useShop();
+  const [email, setEmail] = useState('');
+
+  // Sem servidor de e-mail: o cadastro vai pelo WhatsApp da loja, já com o e-mail escrito
+  const subscribe = e => {
+    e.preventDefault();
+    const v = email.trim();
+    if (!v) return;
+    window.open(waLink(`Olá, ${STORE}! Quero receber novidades e promoções. Meu e-mail: ${v}`), '_blank', 'noopener');
+    setEmail('');
+  };
+
   return (
     <footer className="foot">
-      {/* A logo é o fundo do rodapé: grande, só a metade de cima aparece, atrás de um leve desfoque */}
-      <div className="foot-logo" aria-hidden="true">
-        <img src={`${import.meta.env.BASE_URL}brand/logo-fetish.webp`} alt="" width="1200" height="897" loading="lazy" decoding="async" />
-      </div>
-      <div className="foot-veil" aria-hidden="true" />
       <div className="foot-cols">
-        <div>
-          <h3>Loja</h3>
-          {CATS.map(c => <a key={c.id} href="#vitrine" onClick={() => showCat(c.id)}>{c.name}</a>)}
+        <div className="foot-brand">
+          <a className="foot-logo" href="#inicio" aria-label="Fetish Lingerie, início">
+            <img src={`${import.meta.env.BASE_URL}brand/logo-fetish-footer.webp`} alt="" width="414" height="180" loading="lazy" decoding="async" />
+          </a>
+          <p>Lingerie e itens sensuais escolhidos com carinho. Compra discreta, atendimento de verdade e entrega sigilosa.</p>
+          <div className="foot-social">
+            <a href="#" rel="noopener" aria-label="Instagram"><IconInstagram /></a>
+            <a href={WA_HELLO} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><IconChat /></a>
+          </div>
         </div>
+
         <div>
-          <h3>Atendimento</h3>
-          <a href={waLink(`Olá, ${STORE}! Vim pelo site e tenho uma dúvida.`)} target="_blank" rel="noopener noreferrer">WhatsApp (11) 99999-9999</a>
-          <p>Segunda a sábado, 9h às 20h</p>
-          <a href="#duvidas">Dúvidas frequentes</a>
-          <a href="#como-comprar">Como comprar</a>
+          <h3>Links úteis</h3>
+          {LINKS.map(l => <a key={l.href} href={l.href}>{l.label}</a>)}
         </div>
-        <div>
-          <h3>Siga</h3>
-          <a href="#" rel="noopener">Instagram @amarante.boutique</a>
-          <p>Venda proibida para menores de 18 anos.</p>
+
+        <div className="foot-contact">
+          <h3>Contato</h3>
+          <a href={WA_HELLO} target="_blank" rel="noopener noreferrer"><IconChat />(11) 99999-9999</a>
+          <a href="#" rel="noopener"><IconInstagram />@amarante.boutique</a>
+          <p><IconClock />Seg. a sáb., 9h às 20h</p>
+        </div>
+
+        <div className="foot-news">
+          <h3>Novidades</h3>
+          <p>Receba avisos de lançamentos e promoções direto no seu e-mail.</p>
+          <form className="foot-form" onSubmit={subscribe}>
+            <label className="sr-only" htmlFor="foot-email">Seu e-mail</label>
+            <input id="foot-email" type="email" required placeholder="Seu e-mail" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />
+            <button type="submit">Enviar</button>
+          </form>
         </div>
       </div>
-      <p className="foot-small">© 2026 Amarante Boutique Íntima. Loja de demonstração: produtos, preços, contatos e políticas são exemplos.</p>
+
+      <div className="foot-bottom">
+        <p>© 2026 Amarante Boutique Íntima. Loja de demonstração: produtos, preços e contatos são exemplos.</p>
+        <p>Venda proibida para menores de 18 anos.</p>
+      </div>
     </footer>
   );
 }

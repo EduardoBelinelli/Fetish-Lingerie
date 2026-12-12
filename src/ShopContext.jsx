@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { byId, CATS } from './data/catalog.js';
 import { store } from './lib/storage.js';
 import { keyOf } from './lib/whatsapp.js';
+import { priceOfWord } from './data/letras.js';
 import { reduceMotion, EASE_OUT, EASE_IN_OUT } from './lib/motion.js';
 
 const ShopContext = createContext(null);
@@ -17,7 +18,8 @@ const initialFilter = {
 
 export function ShopProvider({ children }) {
   /* Sacola: persiste no navegador, sem conta */
-  const [cart, setCart] = useState(() => store.get('amarante-cart', []).filter(l => byId[l.id] && l.qty > 0));
+  const [cart, setCart] = useState(() => store.get('amarante-cart', [])
+    .filter(l => byId[l.id] && l.qty > 0 && (byId[l.id].custom !== 'letras' || priceOfWord(l.text))));
   const [fields, setFields] = useState(() => ({ name: '', cep: '', note: '', entrega: 'Entrega', ...store.get('amarante-cliente', {}) }));
   useEffect(() => store.set('amarante-cart', cart), [cart]);
   useEffect(() => store.set('amarante-cliente', fields), [fields]);
@@ -34,7 +36,12 @@ export function ShopProvider({ children }) {
   const [toast, setToast] = useState(null); // { msg, withCart, n }
   const countRef = useRef(null);
 
-  const openQV = useCallback((id, need = null) => setQv({ id, need }), []);
+  /* As letras personalizadas não têm detalhe rápido: o card leva até a seção onde a palavra é montada */
+  const goLetras = useCallback(() => {
+    document.getElementById('letras')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+    setTimeout(() => document.getElementById('lt-word')?.focus({ preventScroll: true }), reduceMotion ? 0 : 500);
+  }, []);
+  const openQV = useCallback((id, need = null) => (byId[id]?.custom ? goLetras() : setQv({ id, need })), [goLetras]);
   const closeQV = useCallback((silent = false) => setQv(q => (q ? { ...q, closing: true, silent } : q)), []);
   const finishQV = useCallback(() => setQv(null), []);
   const openCart = useCallback(() => { setQv(q => (q ? { ...q, closing: true, silent: true } : q)); setCartOpen(true); }, []);
@@ -64,7 +71,7 @@ export function ShopProvider({ children }) {
   }, [bumpCount]);
 
   const add = useCallback((id, sel, qty = 1, fromEl = null) => {
-    const line = { id, size: sel.size || null, color: sel.color || null, aroma: sel.aroma || null, qty };
+    const line = { id, size: sel.size || null, color: sel.color || null, aroma: sel.aroma || null, model: sel.model || null, text: sel.text || null, qty };
     const k = keyOf(line);
     setCart(c => {
       const ex = c.find(l => keyOf(l) === k);
@@ -77,9 +84,10 @@ export function ShopProvider({ children }) {
   /* Botões "+" dos cards e da etiqueta: lingerie pede tamanho antes */
   const quickAdd = useCallback((id, fromEl) => {
     const p = byId[id];
+    if (p.custom) { goLetras(); return; }
     if (p.sizes) { openQV(id, 'size'); return; }
-    add(id, { color: p.colors ? p.colors[0] : null, aroma: p.aromas ? p.aromas[0] : null }, 1, fromEl);
-  }, [add, openQV]);
+    add(id, { color: p.colors ? p.colors[0] : null, aroma: p.aromas ? p.aromas[0] : null, model: p.models ? p.models[0] : null }, 1, fromEl);
+  }, [add, openQV, goLetras]);
 
   const changeQty = useCallback((key, delta) => setCart(c => c
     .map(l => (keyOf(l) === key ? { ...l, qty: Math.min(20, l.qty + delta) } : l))

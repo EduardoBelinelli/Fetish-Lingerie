@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { INSTALLMENTS } from '../config.js';
-import { byId, catName, defTone, SWATCH, TONES, WIN } from '../data/catalog.js';
+import { byId, catName, defTone, photosOf, SWATCH, TONES, WIN } from '../data/catalog.js';
 import { brl } from '../lib/format.js';
 import { lockScroll } from '../lib/motion.js';
 import { useShop } from '../ShopContext.jsx';
@@ -39,7 +39,7 @@ export default function QuickView() {
     }
     const p = byId[qv.id];
     returnRef.current = document.activeElement;
-    setSel({ id: qv.id, size: null, color: p.colors ? p.colors[0] : null, aroma: p.aromas ? p.aromas[0] : null, qty: 1, img: 0, need: qv.need });
+    setSel({ id: qv.id, size: null, color: p.colors ? p.colors[0] : null, aroma: p.aromas ? p.aromas[0] : null, model: p.models ? p.models[0] : null, qty: 1, img: 0, need: qv.need });
     requestAnimationFrame(() => closeRef.current?.focus({ preventScroll: true }));
   }, [qv, finishQV]);
 
@@ -50,7 +50,7 @@ export default function QuickView() {
   }, [open]);
 
   if (!open || !sel || sel.id !== qv.id) return null;
-  const p = byId[qv.id], t = sel.color || defTone(p);
+  const p = byId[qv.id], t = sel.color || defTone(p), imgs = photosOf(p, sel);
   const pick = k => v => setSel(s => ({ ...s, [k]: v, need: s.need === k ? null : s.need }));
   const focusSize = () => requestAnimationFrame(() => cardRef.current?.querySelector('[data-opt="size"]')?.focus());
 
@@ -64,12 +64,12 @@ export default function QuickView() {
     <div className="qv" role="dialog" aria-modal="true" aria-labelledby="qv-name" onClick={e => { if (e.target === e.currentTarget) closeQV(); }}>
       <div className="qv-card" ref={cardRef}>
         <button ref={closeRef} className="icon-btn qv-close" type="button" aria-label="Fechar" onClick={() => closeQV()}><IconClose /></button>
-        <div className={`qv-win ${p.images?.length ? 'has-photo' : WIN[t]}`}>
-          <ProductVisual key={p.images?.length ? sel.img : t} p={p} tone={t} index={sel.img} eager />
-          {p.images?.length > 1 && (
+        <div className={`qv-win ${imgs.length ? 'has-photo' : WIN[t]}`}>
+          <ProductVisual key={imgs.length ? `${t}-${sel.aroma}-${sel.model}-${sel.img}` : t} p={p} tone={t} color={sel.color} aroma={sel.aroma} model={sel.model} index={sel.img} eager />
+          {imgs.length > 1 && (
             <div className="qv-thumbs" role="group" aria-label="Fotos do produto">
-              {p.images.map((src, i) => (
-                <button key={src} type="button" aria-label={`Foto ${i + 1} de ${p.images.length}`} aria-pressed={sel.img === i} onClick={() => setSel(s => ({ ...s, img: i }))}>
+              {imgs.map((src, i) => (
+                <button key={src} type="button" aria-label={`Foto ${i + 1} de ${imgs.length}`} aria-pressed={sel.img === i} onClick={() => setSel(s => ({ ...s, img: i }))}>
                   <img src={photoSrc(src)} alt="" />
                 </button>
               ))}
@@ -81,8 +81,9 @@ export default function QuickView() {
           <h3 id="qv-name">{p.name}</h3>
           <p className="qv-price"><strong>{brl(p.price)}</strong>{p.old && <s>{brl(p.old)}</s>}<small>ou {INSTALLMENTS}x de {brl(p.price / INSTALLMENTS)} sem juros</small></p>
           <p className="qv-desc">{p.desc}</p>
-          {p.colors && <Option name="color" label="Cor" values={p.colors} fmt={v => TONES[v]} selected={sel.color} need={sel.need === 'color'} swatch onPick={pick('color')} />}
-          {p.aromas && <Option name="aroma" label="Aroma" values={p.aromas} fmt={v => v} selected={sel.aroma} need={sel.need === 'aroma'} onPick={pick('aroma')} />}
+          {p.colors && <Option name="color" label="Cor" values={p.colors} fmt={v => TONES[v]} selected={sel.color} need={sel.need === 'color'} swatch onPick={v => setSel(s => ({ ...s, color: v, img: 0, need: s.need === 'color' ? null : s.need }))} />}
+          {p.aromas && <Option name="aroma" label="Aroma" values={p.aromas} fmt={v => v} selected={sel.aroma} need={sel.need === 'aroma'} onPick={v => setSel(s => ({ ...s, aroma: v, img: 0, need: s.need === 'aroma' ? null : s.need }))} />}
+          {p.models && <Option name="model" label="Modelo" values={p.models} fmt={v => v} selected={sel.model} need={sel.need === 'model'} onPick={v => setSel(s => ({ ...s, model: v, img: 0, need: s.need === 'model' ? null : s.need }))} />}
           {p.sizes && <Option name="size" label="Tamanho" values={p.sizes} fmt={v => v} selected={sel.size} need={sel.need === 'size'} onPick={pick('size')} />}
           <div className="qv-buy">
             <div className="stepper">

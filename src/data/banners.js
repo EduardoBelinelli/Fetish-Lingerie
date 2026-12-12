@@ -7,7 +7,7 @@
    - cta:      botão. Use UM destes destinos:
                  cat: 'lingerie'      abre a vitrine filtrada pela categoria
                  aud: 'casal'         abre a vitrine filtrada por público (ela, ele, casal)
-                 add: 'kit-noite'     coloca o produto direto na sacola
+                 add: 'algema-pelucia' coloca o produto direto na sacola
                  href: '#duvidas'     vai para qualquer link ou seção
    - name:     nome grande no canto inferior esquerdo
    - text:     parágrafo curto no rodapé do banner

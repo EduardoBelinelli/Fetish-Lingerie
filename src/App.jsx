@@ -6,7 +6,7 @@ import Marquee from './components/Marquee.jsx';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import Shop from './components/Shop.jsx';
-import Trio from './components/Trio.jsx';
+import Letras from './components/Letras.jsx';
 import Steps from './components/Steps.jsx';
 import Faq from './components/Faq.jsx';
 import Footer from './components/Footer.jsx';
@@ -39,7 +39,7 @@ export default function App() {
         <Hero />
         <Marquee />
         <Shop />
-        <Trio />
+        <Letras />
         <Steps />
         <Faq />
       </main>

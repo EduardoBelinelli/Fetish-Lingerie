@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { FREE_SHIP } from '../config.js';
-import { byId, defTone, WIN } from '../data/catalog.js';
+import { byId, defTone, photosOf, WIN } from '../data/catalog.js';
 import { brl } from '../lib/format.js';
 import { lockScroll } from '../lib/motion.js';
-import { buildMessage, keyOf, subtotalOf, unitsOf, varLabel, waLink } from '../lib/whatsapp.js';
+import { buildMessage, keyOf, subtotalOf, unitPrice, unitsOf, varLabel, waLink } from '../lib/whatsapp.js';
 import { useShop } from '../ShopContext.jsx';
 import Art from './Art.jsx';
 import ProductVisual from './ProductVisual.jsx';
@@ -57,7 +57,7 @@ export default function CartDrawer() {
               const p = byId[l.id], t = l.color || defTone(p), k = keyOf(l);
               return (
                 <li key={k} className="line new">
-                  <div className={`line-win ${p.images?.length ? 'has-photo' : WIN[t]}`}><ProductVisual p={p} tone={t} /></div>
+                  <div className={`line-win ${photosOf(p, l).length ? 'has-photo' : WIN[t]}`}><ProductVisual p={p} tone={t} color={l.color} aroma={l.aroma} model={l.model} /></div>
                   <div>
                     <p className="line-name">{p.name}</p>
                     <p className="line-var">{varLabel(l) || '\u00a0'}</p>
@@ -68,7 +68,7 @@ export default function CartDrawer() {
                     </div>
                   </div>
                   <div className="line-end">
-                    <strong>{brl(p.price * l.qty)}</strong>
+                    <strong>{brl(unitPrice(l) * l.qty)}</strong>
                     <button className="line-rm" type="button" onClick={() => removeLine(k)}>Remover</button>
                   </div>
                 </li>

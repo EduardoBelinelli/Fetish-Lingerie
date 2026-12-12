@@ -20,7 +20,7 @@ function ProductCard({ p, delay, onOpen, onAdd }) {
       <div className="card-info">
         <p className="card-cat">{catName(p.cat)}</p>
         <h3 className="card-name"><button type="button" onClick={() => onOpen(p.id)}>{p.name}</button></h3>
-        <p className="card-price"><strong>{brl(p.price)}</strong>{p.old && <s>{brl(p.old)}</s>}</p>
+        <p className="card-price">{p.from && <small>a partir de </small>}<strong>{brl(p.price)}</strong>{p.old && <s>{brl(p.old)}</s>}</p>
         <p className="card-inst">ou {INSTALLMENTS}x de {brl(p.price / INSTALLMENTS)} sem juros</p>
         {p.colors && (
           <div className="swatches" aria-label={`Cores: ${p.colors.map(c => TONES[c]).join(', ')}`}>
