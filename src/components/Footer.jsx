@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { STORE } from '../config.js';
+import { STORE_NAME, WHATSAPP_DISPLAY } from '../config.js';
 import { waLink } from '../lib/whatsapp.js';
 import { IconChat } from './Icons.jsx';
 
@@ -14,7 +14,7 @@ const line = { stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round',
 const IconInstagram = () => <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" {...line} /><circle cx="12" cy="12" r="4" {...line} /><circle cx="17.2" cy="6.8" r=".6" fill="currentColor" /></svg>;
 const IconClock = () => <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8.5" {...line} /><path d="M12 7.5V12l3 2" {...line} /></svg>;
 
-const WA_HELLO = waLink(`Olá, ${STORE}! Vim pelo site e tenho uma dúvida.`);
+const WA_HELLO = waLink(`Olá, ${STORE_NAME}! Vim pelo site e tenho uma dúvida.`);
 
 export default function Footer() {
   const [email, setEmail] = useState('');
@@ -24,7 +24,7 @@ export default function Footer() {
     e.preventDefault();
     const v = email.trim();
     if (!v) return;
-    window.open(waLink(`Olá, ${STORE}! Quero receber novidades e promoções. Meu e-mail: ${v}`), '_blank', 'noopener');
+    window.open(waLink(`Olá, ${STORE_NAME}! Quero receber novidades e promoções. Meu e-mail: ${v}`), '_blank', 'noopener');
     setEmail('');
   };
 
@@ -49,7 +49,7 @@ export default function Footer() {
 
         <div className="foot-contact">
           <h3>Contato</h3>
-          <a href={WA_HELLO} target="_blank" rel="noopener noreferrer"><IconChat />(11) 99999-9999</a>
+          <a href={WA_HELLO} target="_blank" rel="noopener noreferrer"><IconChat />{WHATSAPP_DISPLAY}</a>
           <a href="#" rel="noopener"><IconInstagram />@amarante.boutique</a>
           <p><IconClock />Seg. a sáb., 9h às 20h</p>
         </div>

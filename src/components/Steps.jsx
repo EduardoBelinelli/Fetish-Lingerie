@@ -17,7 +17,7 @@ const ITEMS = [
   },
   {
     title: 'Monte sua sacola',
-    line: 'Ela fica salva no seu navegador. Ajuste quantidades, informe seu nome e se prefere entrega ou retirada.',
+    line: 'Ela fica salva no seu navegador. Ajuste quantidades, informe seu nome e o CEP: o endereço já vai no pedido.',
     icon: (
       <>
         <path d="M5 8h14l-1 12a1.5 1.5 0 0 1-1.5 1.4h-9A1.5 1.5 0 0 1 6 20Z" />
@@ -38,7 +38,7 @@ const ITEMS = [
   },
   {
     title: 'Receba com discrição',
-    line: 'Caixa sem marca e sem o nome da loja. Entregamos em toda Salvador ou você retira com a gente.',
+    line: 'Caixa sem marca e sem o nome da loja. Entregamos em toda Salvador.',
     icon: (
       <>
         <path d="M4.5 10.5h15V20a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1Z" />

@@ -3,7 +3,8 @@ import { INSTALLMENTS } from '../config.js';
 import { byId, catName, defTone, photosOf, SWATCH, TONES, WIN } from '../data/catalog.js';
 import { brl } from '../lib/format.js';
 import { lockScroll } from '../lib/motion.js';
-import { useShop } from '../ShopContext.jsx';
+import { lineOf, useShop, withLine } from '../ShopContext.jsx';
+import { openWhatsApp } from '../lib/whatsapp.js';
 import ProductVisual, { photoSrc } from './ProductVisual.jsx';
 import { IconClose } from './Icons.jsx';
 
@@ -23,7 +24,7 @@ function Option({ name, label, values, fmt, selected, need, swatch, onPick }) {
 }
 
 export default function QuickView() {
-  const { qv, closeQV, finishQV, add, openCart } = useShop();
+  const { qv, closeQV, finishQV, add, openCart, cart, fields } = useShop();
   const [sel, setSel] = useState(null);
   const closeRef = useRef(null), returnRef = useRef(null), cardRef = useRef(null);
   const open = qv && !qv.closing;
@@ -57,7 +58,10 @@ export default function QuickView() {
   const commit = toCart => {
     if (p.sizes && !sel.size) { setSel(s => ({ ...s, need: 'size' })); focusSize(); return; }
     add(p.id, sel, sel.qty, null);
-    if (toCart) openCart(); else closeQV(true);
+    if (!toCart) { closeQV(true); return; }
+    /* Comprar agora: abre o WhatsApp já com este item somado à sacola; a sacola fica aberta para quando a cliente voltar */
+    openWhatsApp(withLine(cart, lineOf(p.id, sel, sel.qty)), fields);
+    openCart();
   };
 
   return (

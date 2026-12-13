@@ -6,6 +6,13 @@ import { priceOfWord } from './data/letras.js';
 import { reduceMotion, EASE_OUT, EASE_IN_OUT } from './lib/motion.js';
 
 const ShopContext = createContext(null);
+
+/* Uma linha da sacola e a sacola com ela somada (mesma variação = soma a quantidade, até 20) */
+export const lineOf = (id, sel, qty = 1) => ({ id, size: sel.size || null, color: sel.color || null, aroma: sel.aroma || null, model: sel.model || null, text: sel.text || null, qty });
+export const withLine = (cart, line) => {
+  const k = keyOf(line), ex = cart.find(l => keyOf(l) === k);
+  return ex ? cart.map(l => (l === ex ? { ...l, qty: Math.min(20, l.qty + line.qty) } : l)) : [...cart, line];
+};
 export const useShop = () => useContext(ShopContext);
 
 const savedFilter = store.get('amarante-filter', {});
@@ -20,7 +27,7 @@ export function ShopProvider({ children }) {
   /* Sacola: persiste no navegador, sem conta */
   const [cart, setCart] = useState(() => store.get('amarante-cart', [])
     .filter(l => byId[l.id] && l.qty > 0 && (byId[l.id].custom !== 'letras' || priceOfWord(l.text))));
-  const [fields, setFields] = useState(() => ({ name: '', cep: '', note: '', entrega: 'Entrega', ...store.get('amarante-cliente', {}) }));
+  const [fields, setFields] = useState(() => ({ name: '', cep: '', num: '', note: '', addr: null, ...store.get('amarante-cliente', {}) }));
   useEffect(() => store.set('amarante-cart', cart), [cart]);
   useEffect(() => store.set('amarante-cliente', fields), [fields]);
 
@@ -71,12 +78,7 @@ export function ShopProvider({ children }) {
   }, [bumpCount]);
 
   const add = useCallback((id, sel, qty = 1, fromEl = null) => {
-    const line = { id, size: sel.size || null, color: sel.color || null, aroma: sel.aroma || null, model: sel.model || null, text: sel.text || null, qty };
-    const k = keyOf(line);
-    setCart(c => {
-      const ex = c.find(l => keyOf(l) === k);
-      return ex ? c.map(l => (l === ex ? { ...l, qty: Math.min(20, l.qty + qty) } : l)) : [...c, line];
-    });
+    setCart(c => withLine(c, lineOf(id, sel, qty)));
     if (fromEl) fly(fromEl); else bumpCount();
     showToast(`${byId[id].name} foi para a sacola`, true);
   }, [fly, bumpCount, showToast]);

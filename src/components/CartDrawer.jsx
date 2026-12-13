@@ -3,7 +3,8 @@ import { FREE_SHIP } from '../config.js';
 import { byId, defTone, photosOf, WIN } from '../data/catalog.js';
 import { brl } from '../lib/format.js';
 import { lockScroll } from '../lib/motion.js';
-import { buildMessage, keyOf, subtotalOf, unitPrice, unitsOf, varLabel, waLink } from '../lib/whatsapp.js';
+import { addressLine, cepDigits, lookupCep, maskCep } from '../lib/cep.js';
+import { buildWhatsAppMessage, keyOf, openWhatsApp, subtotalOf, unitPrice, unitsOf, varLabel, waLink } from '../lib/whatsapp.js';
 import { useShop } from '../ShopContext.jsx';
 import Art from './Art.jsx';
 import ProductVisual from './ProductVisual.jsx';
@@ -14,7 +15,7 @@ export default function CartDrawer() {
   const [scrim, setScrim] = useState({ mounted: false, on: false });
   const closeRef = useRef(null), returnRef = useRef(null);
   const n = unitsOf(cart), sub = subtotalOf(cart), left = FREE_SHIP - sub, empty = cart.length === 0;
-  const msg = buildMessage(cart, fields);
+  const msg = buildWhatsAppMessage(cart, fields);
 
   useEffect(() => {
     if (cartOpen) {
@@ -35,6 +36,26 @@ export default function CartDrawer() {
   useEffect(() => { if (cartOpen && empty) closeRef.current?.focus({ preventScroll: true }); }, [cartOpen, empty]);
 
   const set = k => e => setFields(f => ({ ...f, [k]: e.target.value }));
+
+  /* CEP completo: busca o endereço no ViaCEP e guarda junto dos dados da cliente */
+  const digits = cepDigits(fields.cep);
+  const [cepState, setCepState] = useState('idle'); // idle | loading | ok | notfound | error
+  useEffect(() => {
+    if (digits.length !== 8) { setCepState('idle'); setFields(f => (f.addr ? { ...f, addr: null } : f)); return undefined; }
+    if (fields.addr && cepDigits(fields.addr.cep) === digits) { setCepState('ok'); return undefined; }
+    const ctrl = new AbortController();
+    setCepState('loading');
+    lookupCep(digits, ctrl.signal)
+      .then(addr => { setFields(f => ({ ...f, addr })); setCepState(addr ? 'ok' : 'notfound'); })
+      .catch(err => { if (err.name !== 'AbortError') setCepState('error'); });
+    return () => ctrl.abort();
+  }, [digits]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cepInfo = {
+    loading: 'Buscando endereço…',
+    ok: fields.addr && addressLine(fields.addr),
+    notfound: 'CEP não encontrado. Confira os números.',
+    error: 'Não deu para buscar o endereço agora; o CEP vai na mensagem assim mesmo.'
+  }[cepState];
 
   return (
     <>
@@ -88,15 +109,16 @@ export default function CartDrawer() {
               <label htmlFor="c-name">Seu nome <span>(opcional)</span>
                 <input id="c-name" name="name" type="text" autoComplete="given-name" placeholder="Como podemos te chamar?" value={fields.name} onChange={set('name')} />
               </label>
-              <fieldset>
-                <legend>Recebimento</legend>
-                {['Entrega', 'Retirada'].map(v => (
-                  <label key={v} className="radio"><input type="radio" name="entrega" value={v} checked={fields.entrega === v} onChange={set('entrega')} /> {v}</label>
-                ))}
-              </fieldset>
-              <label htmlFor="c-cep">CEP ou bairro <span>(opcional)</span>
-                <input id="c-cep" name="cep" type="text" autoComplete="postal-code" placeholder="00000-000" value={fields.cep} onChange={set('cep')} />
+              <label htmlFor="c-cep">CEP para entrega <span>(opcional)</span>
+                <input id="c-cep" name="cep" type="text" inputMode="numeric" autoComplete="postal-code" maxLength={9} placeholder="00000-000" aria-describedby="c-cep-info"
+                  value={maskCep(fields.cep)} onChange={e => setFields(f => ({ ...f, cep: maskCep(e.target.value) }))} />
               </label>
+              <p className={`cep-info${cepState === 'ok' ? ' ok' : ''}`} id="c-cep-info" aria-live="polite">{cepInfo || ''}</p>
+              {cepState === 'ok' && (
+                <label htmlFor="c-num">Número e complemento <span>(opcional)</span>
+                  <input id="c-num" name="num" type="text" autoComplete="address-line2" placeholder="Ex.: 123, apto 4" value={fields.num} onChange={set('num')} />
+                </label>
+              )}
               <label htmlFor="c-note">Observação <span>(opcional)</span>
                 <textarea id="c-note" name="note" rows={2} placeholder="Ex.: embrulhar para presente" value={fields.note} onChange={set('note')} />
               </label>
@@ -108,7 +130,7 @@ export default function CartDrawer() {
           <footer className="drawer-foot">
             <div className="total"><span>Subtotal</span><strong>{brl(sub)}</strong></div>
             <p className="total-note">Frete e pagamento são combinados no WhatsApp.</p>
-            <a className="btn btn-wa" id="checkout" href={waLink(msg)} target="_blank" rel="noopener noreferrer"><IconChat />Finalizar pelo WhatsApp</a>
+            <a className="btn btn-wa" id="checkout" href={waLink(msg)} target="_blank" rel="noopener noreferrer" onClick={e => { e.preventDefault(); openWhatsApp(cart, fields); }}><IconChat />Finalizar pelo WhatsApp</a>
           </footer>
         )}
       </aside>

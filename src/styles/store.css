@@ -54,17 +54,6 @@ p{margin:0}
 .icon-btn{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;transition:background-color 200ms ease,transform 160ms var(--ease-out)}
 .icon-btn:hover{background:color-mix(in srgb,var(--amar) 8%,transparent)}
 
-/* Confirmação de idade */
-/* Pop-up de idade: a loja aparece atrás, escurecida a 70%, até a confirmação */
-.gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.7);animation:fade 200ms ease both;transition:opacity 200ms var(--ease-out),visibility 0s linear 200ms}
-.gate.out{opacity:0;visibility:hidden}
-/* Modal sem gatilho ancorado: cresce do centro; a saída é mais rápida que a entrada */
-.gate-card{width:min(460px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--alab);border-radius:999px 999px 28px 28px;padding:clamp(56px,8vw,80px) clamp(24px,4vw,40px) 36px;text-align:center;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);animation:pop 250ms var(--ease-out) both;transition:transform 200ms var(--ease-out)}
-.gate.out .gate-card{transform:scale(.97)}
-.gate-mark{font:italic 400 30px/1 var(--serif);color:var(--rose);margin-bottom:18px}
-.gate h2{font:400 clamp(28px,4vw,38px)/1.08 var(--serif);letter-spacing:-.02em;color:var(--amar);text-wrap:balance}
-.gate-card>p:not(.gate-mark){margin:14px auto 28px;max-width:36ch;color:var(--muted)}
-.gate-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 
 /* Faixa de avisos */
 /* Faixa de avisos: fica entre o banner e a vitrine, com um ícone entre os avisos */
@@ -96,7 +85,8 @@ p{margin:0}
 .count{transition:background-color 200ms ease,color 200ms ease}
 
 /* Hero em tela cheia: o banner ocupa a tela abaixo do cabeçalho; o círculo mostra e abre o próximo */
-.hb{position:relative;height:calc(100svh - var(--chrome,110px));min-height:560px;overflow:hidden;background:var(--deep);outline:none;isolation:isolate}
+/* Altura segue a proporção da arte (--hb-ar), limitada à primeira tela: a arte aparece sempre inteira */
+.hb{--hb-ar:1.792;position:relative;container-type:size;width:100%;aspect-ratio:var(--hb-ar);max-height:calc(100svh - var(--chrome,110px));overflow:hidden;background:var(--deep);outline:none;isolation:isolate}
 .hb-slide{position:absolute;inset:0;z-index:1;visibility:hidden}
 .hb-slide.on{z-index:2;visibility:visible}
 .hb-slide.in{z-index:3;visibility:visible}
@@ -151,16 +141,17 @@ p{margin:0}
 .hb-next:active .hb-peek{transform:scale(.97)}
 .hb-arrow{position:absolute;right:-4%;bottom:2%;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--alab);box-shadow:0 8px 20px -10px rgba(20,0,7,.5);transition:transform 250ms var(--ease-out),opacity 200ms var(--ease-out)}
 .hb-next.busy .hb-arrow{opacity:0;transform:scale(.9)}
-/* Banner de arte pronta: a imagem inteira, centralizada, com as bordas fundidas ao fundo */
+/* Banner de arte pronta */
 .f-art{background:#361812}
 a.hb-bg{display:block;cursor:pointer}
-.hb-art{position:absolute;left:50%;top:50%;width:min(100%,calc((100svh - var(--chrome,110px)) * var(--ar,2.357)));height:auto;aspect-ratio:var(--ar,2.357);transform:translate(-50%,-50%);object-fit:cover;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 93%,transparent),linear-gradient(to right,transparent,#000 4%,#000 96%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 93%,transparent),linear-gradient(to right,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
+/* A arte original aparece sempre inteira e sem distorcer: a imagem cresce até a parte original (--fw × --fh da
+   imagem) encostar na largura ou na altura do banner. Com arte estendida (imageExt), a extensão preenche a sobra;
+   se ainda faltar (telas muito largas), a mesma arte desfocada (.hb-fill) completa as bordas.
+   --ear: proporção da imagem; sem extensão vale a proporção natural (--nat), lida quando a imagem carrega */
+.hb-art{--ear:var(--ear-d,var(--nat,1.792));--fw:var(--fw-d,1);--fh:var(--fh-d,1);position:absolute;left:50%;top:50%;width:min(calc(100cqw / var(--fw)),calc(100cqh * var(--ear) / var(--fh)));height:auto;aspect-ratio:var(--ear);max-width:none;transform:translate(-50%,-50%);display:block}
+.hb-fill{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(28px) brightness(.62) saturate(1.1);display:block}
 .is-art .hb-grid,.is-art .hb-scrim{display:none}
 @media (min-width:721px){.hb.peek-low .hb-next{top:auto;right:clamp(20px,3vw,36px);bottom:clamp(20px,3vw,36px);width:clamp(120px,11vw,160px);margin-top:0}}
-/* Computador e tablet deitado: a arte larga cobre o banner inteiro, sem sombra nas bordas */
-@media (min-width:1101px), (min-width:721px) and (orientation:landscape){
-  .is-art .hb-art{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;transform:none;object-fit:cover;object-position:var(--pos,50% 50%);-webkit-mask-image:none;mask-image:none}
-}
 /* Tablet em pé: usa a arte vertical, como o celular (regras no fim de "Celular e tablet em pé") */
 @media (min-width:721px) and (max-width:1100px) and (orientation:portrait){
   .hb.peek-top .hb-next{top:clamp(20px,3vw,36px);bottom:auto}
@@ -345,11 +336,9 @@ a.hb-bg{display:block;cursor:pointer}
 .order label span{font-weight:400;color:var(--muted)}
 .order input[type=text],.order textarea{width:100%;min-height:48px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:16px;resize:vertical}
 .order input:focus,.order textarea:focus{outline:0;border-color:var(--amar)}
-.order fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
-.order legend{font-size:14px;font-weight:600;margin-bottom:6px;width:100%}
-.order .radio{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;font-weight:500;cursor:pointer}
-.order .radio:has(input:checked){background:var(--amar);border-color:var(--amar);color:var(--alab)}
-.order .radio input{accent-color:var(--rose);margin:0}
+.cep-info{margin-top:-8px;min-height:1.4em;font-size:13px;color:var(--muted)}
+.cep-info:empty{display:none}
+.cep-info.ok{color:var(--amar);font-weight:600}
 .preview summary{cursor:pointer;font-size:14px;color:var(--amar);text-decoration:underline;text-underline-offset:3px;padding:8px 0}
 .preview pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 var(--sans);background:#fff;border-radius:14px;padding:14px 16px;margin:6px 0 0;border:1px solid var(--line)}
 .drawer-foot{padding:18px 24px 22px;border-top:1px solid var(--line);background:var(--alab)}
@@ -462,7 +451,6 @@ a.hb-bg{display:block;cursor:pointer}
   .foot-brand,.foot-news{grid-column:1/-1}
 }
 @media (max-width:720px){
-  .hb{min-height:540px}
   .hb-grid{display:flex;flex-direction:column;padding:20px var(--gut) 24px}
   .hb-kicker{font-size:13px;margin-bottom:14px}
   .hb-head{gap:16px}
@@ -473,10 +461,10 @@ a.hb-bg{display:block;cursor:pointer}
   .hb-next{right:var(--gut);top:auto;bottom:clamp(160px,30svh,230px);width:112px;margin-top:0}
   .hb-arrow{width:44px;height:44px}
   .hb-obj{left:50%;top:56%;width:min(112vw,72vh)}
-  .is-art .hb-art{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;transform:none;object-position:var(--focus,50% 50%);-webkit-mask-image:none;mask-image:none}
+  /* sem arte vertical: recorte da arte larga em focus, com os textos do banner por cima */
+  .is-art:not(.has-mobile) .hb-art{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;transform:none;object-fit:cover;object-position:var(--focus,50% 50%)}
   .is-art:not(.has-mobile) .hb-grid{display:flex}
   .is-art:not(.has-mobile) .hb-scrim{display:block}
-  /* Arte vertical em 3:4, laterais estendidas: preenche o banner inteiro; telas altas cortam só as laterais estendidas */
   .has-mobile .hb-bg{background:#2a0c0f}
   .hb.peek-top .hb-next{top:16px;bottom:auto}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -499,18 +487,16 @@ a.hb-bg{display:block;cursor:pointer}
   .qv{padding:0;align-items:end}
   .qv-card{border-radius:24px 24px 0 0;max-height:94svh}
 }
-/* Celular e tablet em pé: a arte vertical cobre o banner inteiro (object-fit:cover: nunca distorce, só corta),
-   sem bordas nem desfoque. Se sobrar altura para cortar, a posição vertical mira o centro da faixa segura
-   (safeMobile: da cabeça ao preço). Nada aqui depende de medidas calculadas, então a arte já abre certa. */
+/* Celular e tablet em pé: o banner passa a ter a proporção da arte vertical (4:5) */
 @media (max-width:720px), (max-width:1100px) and (orientation:portrait){
-  .hb .has-mobile .hb-art{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;transform:none;object-fit:cover;object-position:50% var(--safe-y,50%);-webkit-mask-image:none;mask-image:none}
+  .hb{--hb-ar:.8}
+  .has-mobile .hb-art{--ear:var(--ear-m,var(--nat,.8));--fw:var(--fw-m,1);--fh:var(--fh-m,1)}
 }
 /* Menos movimento = sem deslocamentos; fades curtos continuam ajudando a entender a troca */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .bar-track{animation:none}
-  .card,.qv-card,.gate-card{animation-name:fade}
-  .gate.out .gate-card{transform:none}
+  .card,.qv-card{animation-name:fade}
   .hb-slide .hb-grid>*{transform:none}
   .drawer,.drawer.on{transition-property:opacity,visibility;transition-duration:200ms}
   .drawer{transform:none;opacity:0}

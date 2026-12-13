@@ -27,9 +27,8 @@ function Silk() {
   );
 }
 
-/* Arte pronta: inteira no computador e no tablet deitado; no celular e no tablet em pé, versão vertical (se houver) ou recorte em focus */
+/* Arte pronta: sempre inteira. No celular e no tablet em pé usa a versão vertical (se houver) */
 const MOBILE = '(max-width: 720px), (max-width: 1100px) and (orientation: portrait)';
-const setRatio = e => e.currentTarget.style.setProperty('--ar', e.currentTarget.naturalWidth / e.currentTarget.naturalHeight);
 
 /* Acompanha a largura da tela para trocar o texto alternativo junto com a arte */
 function useMobile() {
@@ -42,15 +41,29 @@ function useMobile() {
   return mobile;
 }
 
+/* Medidas da arte para o CSS: proporção da imagem (--ear) e fração ocupada pela arte original (--fw, --fh).
+   Sem extensão, a arte original inteira é a "parte que precisa aparecer" (fração 1) */
+const fitVars = (ext, sfx) => ext
+  ? { [`--ear-${sfx}`]: ext.size[0] / ext.size[1], [`--fw-${sfx}`]: ext.keep[0] / ext.size[0], [`--fh-${sfx}`]: ext.keep[1] / ext.size[1] }
+  : {};
+const setRatio = e => e.currentTarget.style.setProperty('--nat', e.currentTarget.naturalWidth / e.currentTarget.naturalHeight);
+
 function ArtImage({ b }) {
   const mobile = useMobile();
   const alt = mobile && b.imageMobile ? (b.altMobile || b.alt) : b.alt;
-  const source = b.imageMobile && <source media={MOBILE} srcSet={imgSrc(b.imageMobile)} />;
+  const desk = b.imageExt?.src || b.image, mob = b.imageMobileExt?.src || b.imageMobile;
+  const source = mob && <source media={MOBILE} srcSet={imgSrc(mob)} />;
+  const vars = { '--focus': b.focus || '50% 50%', ...fitVars(b.imageExt, 'd'), ...fitVars(b.imageMobileExt, 'm') };
   return (
     <>
+      {/* mesma arte, desfocada, preenche a sobra quando a tela tem outra proporção (o navegador baixa o arquivo uma vez só) */}
+      <picture aria-hidden="true">
+        {source}
+        <img className="hb-fill" src={imgSrc(desk)} alt="" />
+      </picture>
       <picture>
         {source}
-        <img className="hb-art" src={imgSrc(b.image)} alt={alt || ''} style={{ '--focus': b.focus || '50% 50%', '--pos': b.artPos || '50% 50%', '--safe-y': b.safeMobile ? `${((b.safeMobile[0] + b.safeMobile[1]) / 2) * 100}%` : '50%' }} onLoad={setRatio} />
+        <img className="hb-art" src={imgSrc(desk)} alt={alt || ''} style={vars} onLoad={setRatio} />
       </picture>
     </>
   );
@@ -70,8 +83,8 @@ export default function Hero() {
   const busy = useRef(false);
   const heroRef = useRef(null), nextRef = useRef(null), slideRefs = useRef([]);
 
-  /* Altura = tela inteira menos o cabeçalho e a faixa de avisos, que fica logo abaixo do banner:
-     assim a faixa aparece no rodapé da primeira tela, dividindo o banner da vitrine */
+  /* Altura máxima = tela inteira menos o cabeçalho e a faixa de avisos, que fica logo abaixo do banner:
+     assim banner e faixa cabem na primeira tela */
   useEffect(() => {
     const bar = document.querySelector('.bar'), top = document.querySelector('.top');
     const set = () => heroRef.current?.style.setProperty('--chrome', `${(bar?.offsetHeight || 0) + (top?.offsetHeight || 0)}px`);

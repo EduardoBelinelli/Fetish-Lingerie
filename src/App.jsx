@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { ShopProvider, useShop } from './ShopContext.jsx';
 import SvgDefs from './components/SvgDefs.jsx';
-import AgeGate from './components/AgeGate.jsx';
 import Marquee from './components/Marquee.jsx';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
@@ -33,7 +32,6 @@ export default function App() {
   return (
     <ShopProvider>
       <SvgDefs />
-      <AgeGate />
       <Header />
       <main>
         <Hero />
